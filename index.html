@@ -926,13 +926,13 @@ function spawnGLBCharacter(templateIdx) {
   const tpl = loadedCharTemplates[templateIdx % loadedCharTemplates.length];
   const clone = SkeletonUtils.clone(tpl.scene);
 
-  // Kenney mini-characters 원본 높이 ~0.72m -> 2.32배 스케일 (키 ~1.67m 초귀요미 2.5등신!)
-  clone.scale.setScalar(2.32);
+  // Kenney mini-characters 원본 높이 ~0.72m -> 2.62배 스케일 (카운터 위로 귀여운 얼굴이 훤히 보이게!)
+  clone.scale.setScalar(2.62);
   clone.position.set(0, 0, 0);
   clone.traverse(o => {
     if (o.isMesh) {
       o.castShadow = true; o.receiveShadow = true;
-      if (o.material) { o.material.roughness = 0.55; o.material.metalness = 0.05; }
+      if (o.material) { o.material.roughness = 0.55; o.material.metalness = 0.02; }
     }
   });
 
