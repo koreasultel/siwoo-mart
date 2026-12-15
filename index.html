@@ -868,13 +868,13 @@ function setCamMode(mode) {
 
 function updateCamTargets() {
   if (camMode === 'wide') {
-    // 넓은 풀 3D 편의점 매장 전체 조감 시점!
-    camTargetPos.set(5.4, 5.2, 4.4);
-    camTargetLook.set(-0.4, 1.0, -4.2);
+    // 넓은 풀 3D 편의점 매장 전체 실내 광각 시점! (천장 아래 코너)
+    camTargetPos.set(4.6, 3.55, 2.1);
+    camTargetLook.set(-1.1, 0.95, -5.2);
   } else if (camMode === 'snack') {
     // 오른쪽 창가 시식코너 · 라면존 · 바깥 도로 구경 시점!
-    camTargetPos.set(1.2, 2.4, -1.8);
-    camTargetLook.set(5.2, 1.25, -4.6);
+    camTargetPos.set(0.9, 2.15, -1.6);
+    camTargetLook.set(5.4, 1.15, -4.8);
   } else {
     // 1인칭 알바생 카운터 정면 (뒤로 넓은 3D 매장 통로까지 시원하게 보임!)
     camTargetPos.set(0, 2.38, 2.95);
@@ -899,10 +899,10 @@ function buildFullConvenienceStore() {
   waitLine.rotation.x = -Math.PI / 2; waitLine.position.set(0, 0.01, -1.25);
   scene.add(waitLine);
 
-  // 천장 + 밝은 편의점 LED 형광등 6줄
+  // 천장 + 밝은 편의점 LED 형광등 6줄 (FrontSide로 위에서는 시야 안 가림)
   const ceiling = new THREE.Mesh(
     new THREE.PlaneGeometry(13.5, 13.5),
-    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, side: THREE.DoubleSide })
+    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, side: THREE.FrontSide })
   );
   ceiling.rotation.x = Math.PI / 2; ceiling.position.set(0, 4.2, -3.5);
   scene.add(ceiling);
