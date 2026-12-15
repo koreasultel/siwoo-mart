@@ -571,11 +571,12 @@ const SNACK_IDS  = ['shrimp', 'pocachip', 'chocopie', 'honey', 'haribo'];
 const RAMEN_IDS  = ['shin', 'buldak', 'jjapa'];
 
 const MODEL_FILES = [
-  './assets/models/char_man1.glb',
-  './assets/models/char_woman1.glb',
-  './assets/models/char_man2.glb',
-  './assets/models/char_woman2.glb',
-  './assets/models/char_worker.glb'
+  './assets/models/character-male-a.glb',
+  './assets/models/character-female-a.glb',
+  './assets/models/character-male-b.glb',
+  './assets/models/character-female-b.glb',
+  './assets/models/character-male-c.glb',
+  './assets/models/character-female-c.glb'
 ];
 
 const GREETINGS = [
@@ -917,121 +918,79 @@ function updateCamTargets() {
   }
 }
 
-// Quaternius GLB 풀바디 휴머노이드 캐릭터 복제 + 정확한 실물 성인 키(1.75m) 적용!
+// Kenney Mini Characters GLB 복제 + 공식 AnimationMixer(walk/idle/interact-right/emote-yes/emote-no) 연동!
+const activeMixers = [];
+
 function spawnGLBCharacter(templateIdx) {
   if (loadedCharTemplates.length === 0) return buildFallbackChar();
-  const src = loadedCharTemplates[templateIdx % loadedCharTemplates.length];
-  const clone = SkeletonUtils.clone(src);
+  const tpl = loadedCharTemplates[templateIdx % loadedCharTemplates.length];
+  const clone = SkeletonUtils.clone(tpl.scene);
 
-  // Quaternius GLB 원본 높이는 약 1.9m (발바닥 y=0) -> 0.92 스케일로 키 1.75m 완벽 맞춤!
-  clone.scale.setScalar(0.92);
+  // Kenney mini-characters 원본 높이 ~0.72m -> 2.32배 스케일 (키 ~1.67m 초귀요미 2.5등신!)
+  clone.scale.setScalar(2.32);
   clone.position.set(0, 0, 0);
+  clone.traverse(o => {
+    if (o.isMesh) {
+      o.castShadow = true; o.receiveShadow = true;
+      if (o.material) { o.material.roughness = 0.55; o.material.metalness = 0.05; }
+    }
+  });
 
   const wrapper = new THREE.Group();
   wrapper.add(clone);
 
-  // 스켈레톤 본 캐싱 (GLTFLoader가 '.'을 제거하므로 둘 다 정규화 매칭!)
-  const bones = {};
-  clone.traverse(o => {
-    if (o.isMesh) {
-      o.castShadow = true; o.receiveShadow = true;
-      if (o.material) { o.material.roughness = Math.max(0.45, o.material.roughness || 0.6); }
-    }
-    if (o.isBone) {
-      const key = o.name.replace(/\./g, '');
-      bones[key] = o;
-    }
+  const mixer = new THREE.AnimationMixer(clone);
+  const actions = {};
+  (tpl.animations || []).forEach(clip => {
+    actions[clip.name] = mixer.clipAction(clip);
   });
 
-  // 기본 본 쿼터니언 저장
-  const restQ = {};
-  ['UpperArmL','UpperArmR','LowerArmL','LowerArmR','UpperLegL','UpperLegR','LowerLegL','LowerLegR','Head','Chest'].forEach(k => {
-    if (bones[k]) restQ[k] = bones[k].quaternion.clone();
-  });
-
-  // 편의점 비닐봉지 (왼손에 부착)
+  // 편의점 비닐봉지 (정답 시 등장)
   const bag = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.3, 0.14), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.35 }));
-  bag.visible = false;
-  if (bones['HandL']) {
-    bag.position.set(0, 0.18, 0.05);
-    bones['HandL'].add(bag);
-  } else {
-    bag.position.set(-0.35, 0.85, 0.25);
-    wrapper.add(bag);
-  }
+  bag.position.set(-0.36, 0.72, 0.2); bag.visible = false;
+  wrapper.add(bag);
 
-  wrapper.userData = { bones, restQ, bag, isGLB: true };
-  applyNaturalIdlePose(wrapper, 0);
+  wrapper.userData = { mixer, actions, currentAnim: '', bag, isGLB: true };
+  playCharClip(wrapper, 'idle');
   return wrapper;
+}
+
+function playCharClip(charGroup, clipName) {
+  if (!charGroup || !charGroup.userData || !charGroup.userData.actions) return;
+  const ud = charGroup.userData;
+  if (ud.currentAnim === clipName) return;
+  const next = ud.actions[clipName] || ud.actions['idle'];
+  if (!next) return;
+  const prev = ud.actions[ud.currentAnim];
+  if (prev && prev !== next) prev.fadeOut(0.18);
+  next.reset().fadeIn(0.18).play();
+  ud.currentAnim = clipName;
 }
 
 function buildFallbackChar() {
   const g = new THREE.Group();
   const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 1.0, 8, 16), new THREE.MeshStandardMaterial({ color: 0x3b82f6 }));
   m.position.y = 0.85; g.add(m);
-  g.userData = { bones: {}, restQ: {}, isGLB: false };
+  g.userData = { mixer: null, actions: {}, currentAnim: '', isGLB: false };
   return g;
 }
 
-const _qTmp = new THREE.Quaternion();
-const _qTmp2 = new THREE.Quaternion();
-const _axX = new THREE.Vector3(1, 0, 0);
-const _axY = new THREE.Vector3(0, 1, 0);
-const _axZ = new THREE.Vector3(0, 0, 1);
-
-function setBonePose(bones, restQ, name, rx = 0, ry = 0, rz = 0) {
-  if (!bones[name] || !restQ[name]) return;
-  bones[name].quaternion.copy(restQ[name]);
-  if (rx) { _qTmp.setFromAxisAngle(_axX, rx); bones[name].quaternion.multiply(_qTmp); }
-  if (ry) { _qTmp.setFromAxisAngle(_axY, ry); bones[name].quaternion.multiply(_qTmp); }
-  if (rz) { _qTmp.setFromAxisAngle(_axZ, rz); bones[name].quaternion.multiply(_qTmp); }
-}
-
-function applyNaturalIdlePose(charGroup, now) {
-  const { bones, restQ } = charGroup.userData;
-  if (!bones || !restQ) return;
-  // T-포즈에서 양팔을 몸 옆으로 자연스럽게 내림 (local +X 기준 -1.28 rad) + 팔꿈치 살짝 굽힘
-  setBonePose(bones, restQ, 'UpperArmL', -1.28, 0, 0.12);
-  setBonePose(bones, restQ, 'UpperArmR', -1.28, 0, -0.12);
-  setBonePose(bones, restQ, 'LowerArmL', 0, 0, 0.18);
-  setBonePose(bones, restQ, 'LowerArmR', 0, 0, -0.18);
-  setBonePose(bones, restQ, 'UpperLegL', 0, 0, 0);
-  setBonePose(bones, restQ, 'UpperLegR', 0, 0, 0);
-  setBonePose(bones, restQ, 'Head', Math.sin(now * 2) * 0.04, Math.sin(now * 1.2) * 0.14, 0);
-}
-
-function animateGLBChar(charGroup, animState, now, phase = 0) {
-  const { bones, restQ, bag } = charGroup.userData;
-  if (!bones || !restQ) return;
+function animateGLBChar(charGroup, animState, dt) {
+  if (!charGroup || !charGroup.userData) return;
+  const { mixer, bag } = charGroup.userData;
   if (animState === 'walk') {
-    const s = Math.sin(now * 10 + phase);
-    setBonePose(bones, restQ, 'UpperLegL', 0, 0, s * 0.42);
-    setBonePose(bones, restQ, 'UpperLegR', 0, 0, s * 0.42);
-    setBonePose(bones, restQ, 'UpperArmL', -1.28, 0, -s * 0.42);
-    setBonePose(bones, restQ, 'UpperArmR', -1.28, 0, -s * 0.42);
-    setBonePose(bones, restQ, 'LowerArmL', 0, 0, 0.25);
-    setBonePose(bones, restQ, 'LowerArmR', 0, 0, -0.25);
-    charGroup.position.y = Math.abs(s) * 0.045;
+    playCharClip(charGroup, 'walk');
   } else if (animState === 'givePaid') {
-    applyNaturalIdlePose(charGroup, now);
-    // 오른팔을 카운터 앞쪽으로 뻗어 돈 건네기!
-    setBonePose(bones, restQ, 'UpperArmR', -0.55, 0, -1.15);
-    setBonePose(bones, restQ, 'LowerArmR', 0, 0, -0.25);
+    playCharClip(charGroup, 'interact-right');
   } else if (animState === 'happy') {
     if (bag) bag.visible = true;
-    const j = Math.abs(Math.sin(now * 10));
-    charGroup.position.y = j * 0.18;
-    // 양팔 번쩍 만세!
-    setBonePose(bones, restQ, 'UpperArmL', 0.92, 0, 0.2);
-    setBonePose(bones, restQ, 'UpperArmR', 0.92, 0, -0.2);
-    setBonePose(bones, restQ, 'Head', -0.08, Math.sin(now * 9) * 0.18, 0);
+    playCharClip(charGroup, 'emote-yes');
   } else if (animState === 'confused') {
-    applyNaturalIdlePose(charGroup, now);
-    setBonePose(bones, restQ, 'Head', 0.05, Math.sin(now * 16) * 0.36, 0);
+    playCharClip(charGroup, 'emote-no');
   } else {
-    charGroup.position.y = Math.sin(now * 2.4) * 0.012;
-    applyNaturalIdlePose(charGroup, now);
+    playCharClip(charGroup, 'idle');
   }
+  if (mixer) mixer.update(dt);
 }
 
 function buildFullConvenienceStore() {
@@ -1327,10 +1286,10 @@ async function initAll() {
   let loadedCnt = 0;
   await Promise.all(MODEL_FILES.map(url => new Promise(resolve => {
     gltfLoader.load(url, (gltf) => {
-      loadedCharTemplates.push(gltf.scene);
+      loadedCharTemplates.push({ scene: gltf.scene, animations: gltf.animations || [] });
       loadedCnt++;
       bar.style.width = `${15 + (loadedCnt / MODEL_FILES.length) * 70}%`;
-      txt.textContent = `3D 손님 캐릭터 불러오는 중... (${loadedCnt}/${MODEL_FILES.length})`;
+      txt.textContent = `귀여운 3D 손님 불러오는 중... (${loadedCnt}/${MODEL_FILES.length})`;
       resolve();
     }, undefined, () => {
       loadedCnt++;
@@ -1454,9 +1413,12 @@ function launch3DMoneyToCustomer() {
   }
 }
 
+let _lastFrameTime = performance.now() * 0.001;
 function animateThree() {
   requestAnimationFrame(animateThree);
   const now = performance.now() * 0.001;
+  const dt = Math.min(0.05, Math.max(0.001, now - _lastFrameTime));
+  _lastFrameTime = now;
 
   camera.position.lerp(camTargetPos, 0.075);
   const lookTarget = camTargetLook.clone();
@@ -1470,11 +1432,11 @@ function animateThree() {
   doorOpenAmt += (doorTargetOpen - doorOpenAmt) * 0.08;
   if (doorLeft && doorRight) { doorLeft.position.x = -0.58 - doorOpenAmt * 0.95; doorRight.position.x = 0.58 + doorOpenAmt * 0.95; }
 
-  // 매장 AI 구경 손님 (GLB 스켈레톤 보행!)
-  shoppers.forEach((sh, idx) => {
+  // 매장 AI 구경 손님 (Kenney 공식 애니메이션!)
+  shoppers.forEach((sh) => {
     if (sh.pause > 0) {
-      sh.pause -= 0.016;
-      animateGLBChar(sh.mesh, 'idle', now, idx * 2);
+      sh.pause -= dt;
+      animateGLBChar(sh.mesh, 'idle', dt);
       return;
     }
     const target = sh.wp[sh.wi], dir = new THREE.Vector3().subVectors(target, sh.mesh.position);
@@ -1482,31 +1444,31 @@ function animateThree() {
     else {
       dir.normalize(); sh.mesh.position.addScaledVector(dir, 0.022);
       sh.mesh.rotation.y = Math.atan2(dir.x, dir.z);
-      animateGLBChar(sh.mesh, 'walk', now, idx * 2);
+      animateGLBChar(sh.mesh, 'walk', dt);
     }
   });
 
-  // 계산대 주 손님 GLB 애니메이션
+  // 계산대 주 손님 (Kenney 공식 애니메이션!)
   if (customerGroup) {
-    customerAnim.t += 0.025;
+    customerAnim.t += dt;
     if (customerAnim.state === 'walkIn') {
       customerGroup.position.z += (customerAnim.targetZ - customerGroup.position.z) * 0.085;
-      animateGLBChar(customerGroup, 'walk', now, 0);
+      animateGLBChar(customerGroup, 'walk', dt);
       if (customerGroup.position.z > -3.2) doorTargetOpen = 0;
       if (Math.abs(customerGroup.position.z - customerAnim.targetZ) < 0.03) {
         customerGroup.position.z = customerAnim.targetZ;
         customerAnim.state = 'idle';
       }
     } else if (customerAnim.state === 'givePaid') {
-      animateGLBChar(customerGroup, 'givePaid', now, 0);
+      animateGLBChar(customerGroup, 'givePaid', dt);
       if (customerAnim.t > 0.75) customerAnim.state = 'idle';
     } else if (customerAnim.state === 'happy') {
-      animateGLBChar(customerGroup, 'happy', now, 0);
+      animateGLBChar(customerGroup, 'happy', dt);
     } else if (customerAnim.state === 'confused') {
-      animateGLBChar(customerGroup, 'confused', now, 0);
+      animateGLBChar(customerGroup, 'confused', dt);
       if (customerAnim.t > 0.9) customerAnim.state = 'idle';
     } else {
-      animateGLBChar(customerGroup, 'idle', now, 0);
+      animateGLBChar(customerGroup, 'idle', dt);
     }
   }
 
@@ -1700,9 +1662,10 @@ function preparePaymentStep() {
   spawn3DPaidMoney();
   document.getElementById('paidVal').textContent = fmt(curQ.paid);
   document.getElementById('hudPaid').classList.add('show');
-  document.getElementById('speech').textContent = `여기 ${fmt(curQ.paid)} 드릴게요! 돈통 열어 거스름돈 주세요~`;
-  document.getElementById('stepBanner').textContent = '2단계: 아래 [돈통 열기!]를 눌러 금전함을 여세요!';
-  setDrawerState('ready');
+  document.getElementById('speech').textContent = `여기 ${fmt(curQ.paid)} 드릴게요! 거스름돈 주세요~`;
+  setTimeout(() => {
+    if (!locked && !drawerOpen) window.onClickOpenDrawer();
+  }, 260);
 }
 
 window.onClickOpenDrawer = function() {
@@ -1710,7 +1673,7 @@ window.onClickOpenDrawer = function() {
   drawerOpen = true;
   sfxDrawerOpen();
   updateCamTargets();
-  document.getElementById('stepBanner').textContent = '3단계: 돈통에서 지폐·동전을 꺼내 거스름돈 드리기!';
+  document.getElementById('stepBanner').textContent = '2단계: 돈통에서 지폐·동전을 꺼내 거스름돈 드리기!';
   document.getElementById('giveBtn').disabled = false;
   setDrawerState('open');
   renderTray();
