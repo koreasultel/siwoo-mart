@@ -98,8 +98,8 @@
   }
   .customer-row { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 8px; }
   .customer-stage {
-    width: 82px;
-    height: 86px;
+    width: 92px;
+    height: 94px;
     flex-shrink: 0;
     position: relative;
     display: flex;
@@ -107,19 +107,19 @@
     justify-content: center;
   }
   .customer-3d {
-    width: 82px;
-    height: 86px;
-    filter: drop-shadow(0 6px 6px rgba(15, 23, 42, 0.25));
+    width: 92px;
+    height: 94px;
+    filter: drop-shadow(0 6px 6px rgba(15, 23, 42, 0.28));
     transform-origin: bottom center;
     animation: idleBreath 2.4s ease-in-out infinite;
   }
-  .customer-3d.enter { animation: walkIn 0.45s cubic-bezier(0.22, 1, 0.36, 1), idleBreath 2.4s 0.45s ease-in-out infinite; }
-  .customer-3d.happy { animation: jumpHappy 0.45s ease-in-out 2; }
+  .customer-3d.enter { animation: walkIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards, idleBreath 2.4s 0.4s ease-in-out infinite; }
+  .customer-3d.happy { animation: jumpHappy 0.42s ease-in-out 2; }
   .customer-3d.confused { animation: tiltShake 0.4s ease-in-out; }
   @keyframes walkIn {
-    0%   { transform: translateX(-45px) scale(0.88); opacity: 0; }
-    65%  { transform: translateX(4px) scale(1.03); opacity: 1; }
-    100% { transform: translateX(0) scale(1); opacity: 1; }
+    0%   { transform: translateX(-22px) scale(0.92); }
+    65%  { transform: translateX(3px) scale(1.03); }
+    100% { transform: translateX(0) scale(1); }
   }
   @keyframes idleBreath {
     0%, 100% { transform: translateY(0) scaleY(1); }
@@ -871,7 +871,7 @@ function renderCustomer3D(c, mood = 'normal') {
     acc = `<rect x="30" y="38" width="16" height="12" rx="4" fill="rgba(255,255,255,0.25)" stroke="#0f172a" stroke-width="2.2"/><rect x="54" y="38" width="16" height="12" rx="4" fill="rgba(255,255,255,0.25)" stroke="#0f172a" stroke-width="2.2"/><line x1="46" y1="44" x2="54" y2="44" stroke="#0f172a" stroke-width="2.2"/>`;
   }
 
-  return `<svg viewBox="0 0 100 104" width="82" height="86" xmlns="http://www.w3.org/2000/svg">
+  return `<svg viewBox="0 0 100 104" width="92" height="94" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <radialGradient id="skin${uid}" cx="35%" cy="30%" r="70%">
         <stop offset="0%" stop-color="#fff4ea"/>
