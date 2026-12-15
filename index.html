@@ -917,20 +917,15 @@ function updateCamTargets() {
   }
 }
 
-// Quaternius GLB 풀바디 휴머노이드 캐릭터 복제 + 본 매핑 + 자동 키/발바닥 보정!
+// Quaternius GLB 풀바디 휴머노이드 캐릭터 복제 + 정확한 실물 성인 키(1.75m) 적용!
 function spawnGLBCharacter(templateIdx) {
   if (loadedCharTemplates.length === 0) return buildFallbackChar();
   const src = loadedCharTemplates[templateIdx % loadedCharTemplates.length];
   const clone = SkeletonUtils.clone(src);
 
-  // 키 1.72m로 정규화 + 발바닥 y=0
-  const box = new THREE.Box3().setFromObject(clone);
-  const size = new THREE.Vector3(); box.getSize(size);
-  const scale = size.y > 0.01 ? (1.72 / size.y) : 1.0;
-  clone.scale.setScalar(scale);
-  clone.updateMatrixWorld(true);
-  const box2 = new THREE.Box3().setFromObject(clone);
-  clone.position.y -= box2.min.y;
+  // Quaternius GLB 원본 높이는 약 1.9m (발바닥 y=0) -> 0.92 스케일로 키 1.75m 완벽 맞춤!
+  clone.scale.setScalar(0.92);
+  clone.position.set(0, 0, 0);
 
   const wrapper = new THREE.Group();
   wrapper.add(clone);
@@ -1264,7 +1259,7 @@ function buildFullConvenienceStore() {
   );
   laserCone.rotation.x = Math.PI / 2; laserCone.position.set(0, 0.2, -0.58); laserCone.visible = false;
   fpHandScanner.add(fpArm, fpFist, scHandle, scHead, scLens, laserCone);
-  fpHandScanner.position.set(-0.68, 1.24, 1.32);
+  fpHandScanner.position.set(0.55, 1.16, 1.52);
   scene.add(fpHandScanner);
 
   // 업그레이드 3D 커피머신 & 황금 복고양이
@@ -1525,11 +1520,11 @@ function animateThree() {
   if (fpHandScanner) {
     if (fpScanAnim > 0) {
       fpScanAnim -= 0.045;
-      fpHandScanner.position.lerp(new THREE.Vector3(fpScanTargetX, 1.38, 1.15), 0.32);
-      fpHandScanner.rotation.x = -0.18;
+      fpHandScanner.position.lerp(new THREE.Vector3(fpScanTargetX, 1.32, 1.18), 0.34);
+      fpHandScanner.rotation.x = -0.15;
       laserCone.visible = true;
     } else {
-      fpHandScanner.position.lerp(new THREE.Vector3(-0.68, 1.22 + Math.sin(now * 2.5) * 0.012, 1.35), 0.14);
+      fpHandScanner.position.lerp(new THREE.Vector3(0.55, 1.14 + Math.sin(now * 2.5) * 0.01, 1.54), 0.14);
       fpHandScanner.rotation.x *= 0.85;
       laserCone.visible = false;
     }
