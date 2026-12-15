@@ -887,7 +887,7 @@ let currentLook = new THREE.Vector3(0, 1.15, -1.5);
 let doorLeft = null, doorRight = null, doorOpenAmt = 0, doorTargetOpen = 0;
 let signMesh = null, outdoorCar = null;
 let fpHandScanner = null, fpScanAnim = 0, fpScanTargetX = -0.1, laserCone = null;
-let customerGroup = null, customerAnim = { state: 'idle', t: 0, targetZ: -0.88 };
+let customerGroup = null, customerAnim = { state: 'idle', t: 0, targetZ: -1.12 };
 let shoppers = [];
 let itemMeshes = [], paidMeshes = [], tray3DMeshes = [], flying3D = [], particles3D = [];
 let decoCoffee = null, decoCat = null, decoFreezer = null;
@@ -926,8 +926,8 @@ function spawnGLBCharacter(templateIdx) {
   const tpl = loadedCharTemplates[templateIdx % loadedCharTemplates.length];
   const clone = SkeletonUtils.clone(tpl.scene);
 
-  // Kenney mini-characters 원본 높이 ~0.72m -> 2.62배 스케일 (카운터 위로 귀여운 얼굴이 훤히 보이게!)
-  clone.scale.setScalar(2.62);
+  // Kenney mini-characters 2.88배 -> 카운터 위로 귀여운 얼굴·눈웃음·상반신이 100% 훤히 보임!
+  clone.scale.setScalar(2.88);
   clone.position.set(0, 0, 0);
   clone.traverse(o => {
     if (o.isMesh) {
@@ -1357,7 +1357,7 @@ function spawn3DCustomerAndItems() {
   customerGroup = spawnGLBCharacter(curQ.charIdx);
   customerGroup.position.set(0, 0, -4.8);
   scene.add(customerGroup);
-  customerAnim = { state: 'walkIn', t: 0, targetZ: -0.88 };
+  customerAnim = { state: 'walkIn', t: 0, targetZ: -1.12 };
   doorTargetOpen = 1;
 
   if (camMode === 'counter') { camYawOffset = 0; camPitchOffset = 0; updateCamTargets(); }
@@ -1379,7 +1379,7 @@ function spawn3DPaidMoney() {
     m.position.set(0.46 + (i % 2) * 0.12, 1.135 + i * 0.022, 0.18);
     m.rotation.y = (i - 0.5) * 0.16; scene.add(m); paidMeshes.push(m);
   });
-  if (customerGroup) customerAnim = { state: 'givePaid', t: 0, targetZ: -0.88 };
+  if (customerGroup) customerAnim = { state: 'givePaid', t: 0, targetZ: -1.12 };
 }
 
 function add3DMoneyToTray(val) {
@@ -1763,7 +1763,7 @@ window.giveChange = function() {
     locked = true; drawerOpen = false;
     sfxDrawerClose(); setTimeout(sfxSuccess, 120); setDrawerState('locked');
     updateCamTargets();
-    launch3DMoneyToCustomer(); customerAnim = { state: 'happy', t: 0, targetZ: -0.88 };
+    launch3DMoneyToCustomer(); customerAnim = { state: 'happy', t: 0, targetZ: -1.12 };
 
     if (!hadWrong) { dayFirstTry++; combo++; } else { combo = 0; }
     const baseReward = level === 1 ? 200 : level === 2 ? 300 : 400;
@@ -1785,7 +1785,7 @@ window.giveChange = function() {
     }, 1600);
   } else {
     hadWrong = true; combo = 0; sfxWrong();
-    customerAnim = { state: 'confused', t: 0, targetZ: -0.88 };
+    customerAnim = { state: 'confused', t: 0, targetZ: -1.12 };
     const msg = sum < curQ.change ? '어? 거스름돈이 조금 부족해요! 더 꺼내 주세요.' : '어머! 거스름돈이 너무 많아요! 트레이 돈을 눌러 빼세요.';
     document.getElementById('speech').textContent = msg;
     toast.textContent = `다시 계산해 볼까요? (${sum < curQ.change ? '조금 더 필요' : '조금 너무 많음'})`;
