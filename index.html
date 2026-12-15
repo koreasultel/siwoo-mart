@@ -3,15 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>시우 편의점 24시 · 알바 타이쿤</title>
+<title>시우 편의점 24시 · 3D 알바 타이쿤</title>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   body {
     margin: 0;
-    padding: 8px;
+    padding: 6px;
     font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
-    background: radial-gradient(circle at top, #bae6fd 0%, #e2e8f0 65%, #cbd5e1 100%);
-    color: #0f172a;
+    background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+    color: #fff;
     min-height: 100vh;
     display: flex;
     justify-content: center;
@@ -20,37 +21,36 @@
   .game-shell {
     width: 100%;
     max-width: 560px;
-    background: #fff;
+    background: #18181b;
     border-radius: 20px;
-    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.7);
     overflow: hidden;
-    border: 3px solid #0f172a;
+    border: 2.5px solid #334155;
     position: relative;
   }
 
-  /* 간판 어닝 */
+  /* 간판 어닝 & 상단 HUD */
   .awning {
-    background: repeating-linear-gradient(90deg, #0284c7 0px, #0284c7 24px, #38bdf8 24px, #38bdf8 48px);
-    height: 9px;
+    background: repeating-linear-gradient(90deg, #0284c7 0px, #0284c7 22px, #38bdf8 22px, #38bdf8 44px);
+    height: 8px;
   }
   .awning.gold {
-    background: repeating-linear-gradient(90deg, #d97706 0px, #d97706 24px, #fbbf24 24px, #fbbf24 48px);
+    background: repeating-linear-gradient(90deg, #d97706 0px, #d97706 22px, #fbbf24 22px, #fbbf24 44px);
   }
   .topbar {
     background: #0f172a;
-    color: #fff;
-    padding: 9px 12px;
+    padding: 8px 11px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 6px;
   }
   .brand-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .store-name { font-size: 16.5px; font-weight: 900; letter-spacing: -0.5px; color: #38bdf8; }
+  .store-name { font-size: 16px; font-weight: 900; color: #38bdf8; letter-spacing: -0.4px; }
   .store-name.gold { color: #fbbf24; }
   .rank-tag {
-    font-size: 10.5px; font-weight: 800; background: #334155; color: #fde047;
-    padding: 2px 7px; border-radius: 999px;
+    font-size: 10px; font-weight: 800; background: #1e293b; color: #fde047;
+    padding: 2px 7px; border-radius: 999px; border: 1px solid #334155;
   }
   .top-stats { display: flex; align-items: center; gap: 5px; }
   .pill {
@@ -58,421 +58,389 @@
     font-size: 11.5px; font-weight: 800; color: #fde047;
   }
   .icon-btn {
-    background: #1e293b; border: 1px solid #475569; color: #fff; border-radius: 9px;
-    padding: 4px 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    background: #1e293b; border: 1px solid #475569; color: #fff; border-radius: 8px;
+    padding: 4px 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;
   }
   .icon-btn:active { transform: scale(0.94); }
 
-  /* 난이도 바 */
   .subbar {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 6px 10px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; gap: 6px; flex-wrap: wrap;
+    padding: 5px 10px; background: #1e293b; border-bottom: 1px solid #334155; gap: 5px; flex-wrap: wrap;
   }
   .lvl-group { display: flex; gap: 4px; }
   .lvl-btn {
-    padding: 4px 8px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff;
-    font-size: 11.5px; font-weight: 800; color: #475569; cursor: pointer;
+    padding: 4px 8px; border-radius: 7px; border: 1.5px solid #475569; background: #0f172a;
+    font-size: 11px; font-weight: 800; color: #cbd5e1; cursor: pointer;
   }
-  .lvl-btn.active { background: #0284c7; color: #fff; border-color: #0369a1; }
-  .day-info { font-size: 11.5px; font-weight: 800; color: #334155; display: flex; gap: 6px; align-items: center; }
-  .combo-badge {
-    background: #f97316; color: #fff; padding: 2px 6px; border-radius: 999px; font-size: 10.5px; display: none;
-  }
-  .combo-badge.show { display: inline-block; animation: pop 0.2s; }
+  .lvl-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+  .day-info { font-size: 11px; font-weight: 800; color: #e2e8f0; display: flex; gap: 6px; align-items: center; }
+  .combo-badge { background: #f97316; color: #fff; padding: 2px 6px; border-radius: 999px; font-size: 10px; display: none; }
+  .combo-badge.show { display: inline-block; }
 
-  /* 매장 카운터 뷰 */
-  .store-scene {
-    background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 58%, #d6c2a8 58%, #bfa17e 100%);
-    padding: 10px 12px 9px;
-    border-bottom: 4px solid #6b4e31;
-  }
-  .shelf-bg { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; flex-wrap: wrap; }
-  .deco-bar { display: flex; gap: 4px; flex-wrap: wrap; }
-  .deco-chip {
-    background: rgba(255,255,255,0.88); border: 1px solid #bae6fd; border-radius: 7px;
-    padding: 1px 6px; font-size: 11px; font-weight: 800; color: #0369a1;
-  }
-  .step-banner {
-    background: #0f172a; color: #fde047; font-size: 11px; font-weight: 800;
-    padding: 3px 9px; border-radius: 999px;
-  }
-  .customer-row { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 8px; }
-  .customer-stage {
-    width: 92px;
-    height: 94px;
-    flex-shrink: 0;
+  /* ==================== 3D WEBGL VIEWPORT ==================== */
+  .stage-3d-wrap {
     position: relative;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
+    width: 100%;
+    height: 325px;
+    background: #bae6fd;
+    overflow: hidden;
+    touch-action: manipulation;
   }
-  .customer-3d {
-    width: 92px;
-    height: 94px;
-    filter: drop-shadow(0 6px 6px rgba(15, 23, 42, 0.28));
-    transform-origin: bottom center;
-    animation: idleBreath 2.4s ease-in-out infinite;
+  #threeCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
   }
-  .customer-3d.enter { animation: walkIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards, idleBreath 2.4s 0.4s ease-in-out infinite; }
-  .customer-3d.happy { animation: jumpHappy 0.42s ease-in-out 2; }
-  .customer-3d.confused { animation: tiltShake 0.4s ease-in-out; }
-  @keyframes walkIn {
-    0%   { transform: translateX(-22px) scale(0.92); }
-    65%  { transform: translateX(3px) scale(1.03); }
-    100% { transform: translateX(0) scale(1); }
-  }
-  @keyframes idleBreath {
-    0%, 100% { transform: translateY(0) scaleY(1); }
-    50%      { transform: translateY(-2.5px) scaleY(1.02); }
-  }
-  @keyframes jumpHappy {
-    0%, 100% { transform: translateY(0) scale(1); }
-    45%      { transform: translateY(-10px) scale(1.06); }
-  }
-  @keyframes tiltShake {
-    0%, 100% { transform: rotate(0deg); }
-    30%      { transform: rotate(-7deg); }
-    70%      { transform: rotate(7deg); }
-  }
-  /* 날아가는 실제 돈 (돈통 -> 트레이 -> 손님) */
-  .flying-money {
-    position: fixed;
-    z-index: 9999;
-    pointer-events: none;
-    transition: transform 0.36s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.36s ease-out;
-    filter: drop-shadow(0 8px 10px rgba(0,0,0,0.35));
-  }
-  .hand-sparkle {
+  .hud-step {
     position: absolute;
-    top: -6px;
-    right: -4px;
-    font-size: 20px;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.88);
+    color: #fde047;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1.5px solid #38bdf8;
+    white-space: nowrap;
     pointer-events: none;
-    animation: popFloat 0.8s ease-out forwards;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.4);
   }
-  @keyframes popFloat {
-    0%   { transform: scale(0.4) translateY(8px); opacity: 0; }
-    40%  { transform: scale(1.25) translateY(-6px); opacity: 1; }
-    100% { transform: scale(1) translateY(-22px); opacity: 0; }
+  .hud-speech {
+    position: absolute;
+    top: 38px;
+    left: 10px;
+    max-width: 63%;
+    background: rgba(255, 255, 255, 0.96);
+    color: #0f172a;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 12px;
+    border: 2px solid #0f172a;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    pointer-events: none;
   }
-  .bubble {
-    flex: 1; background: #fff; border: 2px solid #0f172a; border-radius: 13px;
-    padding: 7px 11px; font-size: 13px; font-weight: 800; color: #1e293b; position: relative;
+  .hud-paid {
+    position: absolute;
+    top: 38px;
+    right: 10px;
+    background: rgba(236, 253, 245, 0.96);
+    color: #065f46;
+    border: 2px solid #10b981;
+    border-radius: 11px;
+    padding: 5px 9px;
+    text-align: center;
+    min-width: 96px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.28);
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.85);
+    transition: all 0.25s;
   }
-  .bubble::before {
-    content: ''; position: absolute; left: -8px; bottom: 12px;
-    border-width: 6px 8px 6px 0; border-style: solid; border-color: transparent #0f172a transparent transparent;
+  .hud-paid.show { opacity: 1; transform: scale(1); }
+  .hud-paid .lbl { font-size: 9.5px; font-weight: 800; color: #047857; }
+  .hud-paid .val { font-size: 16px; font-weight: 900; }
+
+  .scan-hud-bar {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    pointer-events: auto;
+  }
+  .scan-pill {
+    background: rgba(255,255,255,0.96);
+    color: #0f172a;
+    border: 2.5px solid #f59e0b;
+    border-radius: 11px;
+    padding: 5px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #d97706, 0 4px 10px rgba(0,0,0,0.35);
+    font-size: 12px;
+    font-weight: 800;
+    animation: pulseBtn 1.4s infinite;
+  }
+  .scan-pill:active:not(.done) { transform: translateY(2px); }
+  .scan-pill.done {
+    border-color: #22c55e;
+    background: rgba(240, 253, 244, 0.92);
+    box-shadow: none;
+    animation: none;
+    cursor: default;
+  }
+  .scan-pill .bcode {
+    display: inline-block;
+    width: 24px;
+    height: 13px;
+    background: repeating-linear-gradient(90deg, #0f172a 0 2px, transparent 2px 3.5px, #0f172a 3.5px 5px, transparent 5px 7px);
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+  }
+  .scan-pill .tag {
+    background: #ef4444; color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 5px;
+  }
+  .scan-pill.done .tag { background: #16a34a; }
+  @keyframes pulseBtn { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+
+  .beep-float {
+    position: absolute;
+    left: 50%;
+    top: 54%;
+    transform: translate(-50%, -50%);
+    background: #ef4444;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    padding: 4px 13px;
+    border-radius: 999px;
+    pointer-events: none;
+    box-shadow: 0 0 16px rgba(239,68,68,0.9);
+    animation: beepUp 0.55s ease-out forwards;
+  }
+  @keyframes beepUp {
+    0% { opacity: 1; transform: translate(-50%, -40%) scale(0.9); }
+    100% { opacity: 0; transform: translate(-50%, -115%) scale(1.25); }
   }
 
-  /* 카운터 매트 */
-  .counter-mat {
-    background: rgba(255,255,255,0.74); border: 2px solid #9a7b56; border-radius: 12px;
-    padding: 7px 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 82px;
+  /* POS 미니 바 + 거스름돈 접시 */
+  .pos-strip {
+    background: #020617;
+    border-top: 2px solid #334155;
+    border-bottom: 2px solid #334155;
+    padding: 7px 10px;
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 8px;
   }
-  .items-zone { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; flex: 1; }
-  .scan-item {
-    background: #fff; border: 2.5px solid #f59e0b; border-radius: 11px; padding: 6px 8px 5px;
-    display: flex; flex-direction: column; gap: 4px; cursor: crosshair; position: relative;
-    box-shadow: 0 3px 0 #d97706; animation: pulseBorder 1.4s infinite; min-width: 112px;
+  .pos-mini {
+    background: #0f172a;
+    border: 1.5px solid #334155;
+    border-radius: 9px;
+    padding: 6px 8px;
+    font-family: 'Consolas', 'Malgun Gothic', monospace;
   }
-  .scan-item:active:not(.scanned) { transform: translateY(2px); box-shadow: 0 1px 0 #d97706; }
-  .scan-item.scanned {
-    border-color: #22c55e; background: #f0fdf4; box-shadow: none; animation: none; opacity: 0.9; cursor: default;
+  .pos-mini .lines { font-size: 11px; color: #cbd5e1; min-height: 28px; line-height: 1.35; }
+  .pos-mini .line { display: flex; justify-content: space-between; }
+  .pos-mini .tot {
+    border-top: 1px dashed #334155; margin-top: 4px; padding-top: 3px;
+    display: flex; justify-content: space-between; font-size: 14px; font-weight: 900; color: #4ade80;
   }
-  .scan-item-top { display: flex; align-items: center; gap: 5px; }
-  .scan-item .ic { font-size: 24px; line-height: 1; }
-  .scan-item .nm { font-size: 11.5px; font-weight: 800; color: #0f172a; }
-  .scan-item .pr { font-size: 11.5px; font-weight: 800; color: #0284c7; }
-  .barcode-strip {
-    background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 4px 1px; position: relative; overflow: hidden;
+  .tray-mini {
+    background: linear-gradient(180deg, #172554, #1e3a8a);
+    border: 1.5px solid #38bdf8;
+    border-radius: 9px;
+    padding: 6px 8px;
   }
-  .barcode-bars {
-    height: 14px;
-    background: repeating-linear-gradient(
-      90deg,
-      #0f172a 0px, #0f172a 2px, transparent 2px, transparent 4px,
-      #0f172a 4px, #0f172a 5px, transparent 5px, transparent 7px,
-      #0f172a 7px, #0f172a 10px, transparent 10px, transparent 11px,
-      #0f172a 11px, #0f172a 12px, transparent 12px, transparent 15px
-    );
-  }
-  .barcode-num { font-family: 'Consolas', monospace; font-size: 7.5px; letter-spacing: 1.3px; color: #475569; text-align: center; }
-  .laser-beam {
-    position: absolute; left: -4px; right: -4px; height: 3px; background: #ef4444;
-    box-shadow: 0 0 8px 2px rgba(239,68,68,0.95); pointer-events: none; animation: laserSweep 0.24s ease-out forwards;
-  }
-  @keyframes laserSweep { 0% { top: 8%; opacity: 1; } 50% { top: 86%; opacity: 1; } 100% { top: 45%; opacity: 0; } }
-  .laser-flash { position: absolute; inset: 0; background: rgba(239,68,68,0.3); border-radius: 9px; pointer-events: none; animation: flashOut 0.22s forwards; }
-  @keyframes flashOut { from { opacity: 1; } to { opacity: 0; } }
-  .scan-item .tag-scan {
-    font-size: 9.5px; font-weight: 900; background: #ef4444; color: #fff; padding: 1px 5px;
-    border-radius: 4px; position: absolute; top: -8px; right: -5px;
-  }
-  .scan-item.scanned .tag-scan { background: #16a34a; }
-  .beep-pop {
-    position: absolute; top: -20px; left: 50%; transform: translateX(-50%); background: #ef4444; color: #fff;
-    font-size: 11px; font-weight: 900; padding: 1px 7px; border-radius: 999px; pointer-events: none;
-    animation: beepFloat 0.42s ease-out forwards; z-index: 10;
-  }
-  @keyframes beepFloat { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -16px); } }
-  @keyframes pulseBorder { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
-
-  /* 손님이 낸 돈 (실물 화폐 표시!) */
-  .paid-zone {
-    background: #ecfdf5; border: 2px solid #10b981; border-radius: 10px;
-    padding: 5px 8px; text-align: center; min-width: 114px; opacity: 0.35; transition: all 0.25s;
-  }
-  .paid-zone.ready { opacity: 1; box-shadow: 0 3px 10px rgba(16,185,129,0.28); animation: pop 0.25s; }
-  .paid-zone .lbl { font-size: 10px; font-weight: 800; color: #047857; }
-  .paid-zone .val { font-size: 16px; font-weight: 900; color: #065f46; margin-top: 2px; }
-  .paid-visual { display: flex; justify-content: center; align-items: center; gap: 3px; margin-top: 3px; flex-wrap: wrap; }
-
-  /* POS 화면 + 거스름돈 접시 */
-  .pos-panel { background: #0f172a; padding: 9px 10px; color: #fff; }
-  .pos-grid { display: grid; grid-template-columns: 1fr 1.12fr; gap: 8px; }
-  .pos-screen {
-    background: #020617; border: 2px solid #334155; border-radius: 10px;
-    padding: 7px 9px; font-family: 'Consolas', 'Malgun Gothic', monospace;
-  }
-  .pos-head { display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; border-bottom: 1px dashed #334155; padding-bottom: 3px; margin-bottom: 4px; }
-  .pos-lines { min-height: 40px; font-size: 11.5px; color: #cbd5e1; line-height: 1.4; }
-  .pos-line { display: flex; justify-content: space-between; gap: 4px; }
-  .pos-totals { border-top: 1px dashed #334155; margin-top: 4px; padding-top: 4px; display: flex; justify-content: space-between; align-items: baseline; }
-  .pos-totals .t-lbl { font-size: 10.5px; color: #94a3b8; }
-  .pos-totals .t-val { font-size: 17px; font-weight: 900; color: #4ade80; }
-
-  /* 거스름돈 받침 트레이 (실물 미니 화폐 놓임!) */
-  .change-tray {
-    background: linear-gradient(180deg, #172554 0%, #1e3a8a 100%);
-    border: 2px solid #38bdf8;
-    border-radius: 10px;
-    padding: 7px 8px;
-    box-shadow: inset 0 4px 10px rgba(0,0,0,0.45);
-    display: flex; flex-direction: column; justify-content: space-between;
-  }
-  .tray-top { display: flex; justify-content: space-between; align-items: baseline; }
-  .tray-top .lbl { font-size: 10.5px; color: #bae6fd; font-weight: 800; }
-  .tray-top .sum { font-size: 18px; font-weight: 900; color: #fde047; }
+  .tray-mini .head { display: flex; justify-content: space-between; align-items: baseline; }
+  .tray-mini .lbl { font-size: 10px; color: #bae6fd; font-weight: 800; }
+  .tray-mini .sum { font-size: 16px; color: #fde047; font-weight: 900; }
   .tray-chips {
-    display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; min-height: 44px; align-items: center; align-content: flex-start;
+    display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; min-height: 28px; align-items: center;
   }
-  .tray-hint { font-size: 10.5px; color: #93c5fd; opacity: 0.75; }
-  .tray-money {
-    cursor: pointer; display: inline-flex; align-items: center; position: relative;
-    transition: transform 0.1s; animation: dropIn 0.16s ease-out;
-  }
+  .tray-money { cursor: pointer; display: inline-flex; transition: transform 0.1s; }
   .tray-money:active { transform: scale(0.88); }
-  @keyframes dropIn { from { transform: translateY(10px) scale(0.75); opacity: 0.4; } to { transform: translateY(0) scale(1); opacity: 1; } }
 
-  /* ==================== 진짜 편의점 철제 금전함 (CASH DRAWER) ==================== */
+  /* ==================== 3D 원근 철제 금전함 (CASH DRAWER) ==================== */
   .drawer-unit {
     background: linear-gradient(180deg, #27272a 0%, #18181b 100%);
-    padding: 8px 10px 12px;
-    border-top: 4px solid #52525b;
-    position: relative;
+    padding: 7px 10px 10px;
+    perspective: 720px;
   }
-  .drawer-front-bar {
+  .drawer-bar {
     display: flex; justify-content: space-between; align-items: center;
-    background: #18181b; border: 1px solid #3f3f46; border-radius: 7px;
-    padding: 5px 10px; margin-bottom: 8px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    background: #09090b; border: 1px solid #3f3f46; border-radius: 7px;
+    padding: 4px 9px; margin-bottom: 6px;
   }
-  .drawer-label { font-size: 11.5px; font-weight: 800; color: #e4e4e7; display: flex; align-items: center; gap: 6px; }
-  .drawer-led { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 6px #ef4444; }
-  .drawer-led.open { background: #22c55e; box-shadow: 0 0 9px #22c55e; }
+  .drawer-lbl { font-size: 11px; font-weight: 800; color: #e4e4e7; display: flex; align-items: center; gap: 6px; }
+  .led { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 6px #ef4444; }
+  .led.open { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
   .keyhole {
-    width: 18px; height: 18px; border-radius: 50%;
+    width: 16px; height: 16px; border-radius: 50%;
     background: radial-gradient(circle at 35% 35%, #d4d4d8, #71717a 70%, #3f3f46);
-    border: 1.5px solid #27272a;
     position: relative;
   }
   .keyhole::after {
-    content: ''; position: absolute; left: 50%; top: 4px; transform: translateX(-50%);
-    width: 2.5px; height: 9px; background: #18181b; border-radius: 1px;
+    content: ''; position: absolute; left: 50%; top: 3.5px; transform: translateX(-50%);
+    width: 2px; height: 8px; background: #18181b;
   }
 
-  /* 금전함 내부 서랍 (열릴 때 슬라이드 아웃!) */
-  .cash-tray-box {
-    background: linear-gradient(180deg, #1f2937 0%, #111827 100%);
-    border: 3px solid #3f3f46;
-    border-radius: 12px;
-    padding: 9px 8px 10px;
-    box-shadow: inset 0 8px 18px rgba(0,0,0,0.75), 0 6px 14px rgba(0,0,0,0.45);
-    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s, filter 0.25s;
-    transform-origin: top center;
-  }
-  .cash-tray-box.locked {
-    opacity: 0.42;
-    filter: grayscale(0.65);
-    pointer-events: none;
-    transform: translateY(-6px) scaleY(0.96);
-  }
-
-  /* 윗칸: 지폐 슬롯 + 금속 누름 집게(Clip) */
-  .bill-compartments {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 9px;
-    margin-bottom: 9px;
-  }
-  .bill-well {
-    background: #090d16;
-    border: 2px solid #374151;
-    border-radius: 9px;
-    padding: 8px 7px 9px;
-    position: relative;
-    box-shadow: inset 0 5px 12px rgba(0,0,0,0.85);
-  }
-  /* 지폐 여러 장 겹친 입체 스택 */
-  .bill-stack-btn {
-    width: 100%;
-    padding: 0;
-    border: none;
-    background: transparent;
+  /* 닫힌 금전함 앞면 (직접 눌러서 철컥! 열기) */
+  .drawer-closed-face {
+    background: linear-gradient(180deg, #3f3f46 0%, #27272a 45%, #18181b 100%);
+    border: 2.5px solid #52525b;
+    border-bottom: 6px solid #09090b;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
     cursor: pointer;
-    position: relative;
-    display: block;
-    transition: transform 0.08s;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.14), 0 6px 12px rgba(0,0,0,0.45);
+    transition: all 0.2s;
   }
-  .bill-stack-btn::before,
-  .bill-stack-btn::after {
-    content: '';
-    position: absolute;
-    left: 2px; right: 2px; bottom: -4px;
-    height: 10px;
-    border-radius: 0 0 5px 5px;
-    z-index: 0;
+  .drawer-closed-face.disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .drawer-closed-face.ready {
+    border-color: #22c55e;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.2), 0 0 16px rgba(34,197,94,0.45);
+    animation: pulseDrawer 1.2s infinite;
+  }
+  .drawer-closed-face:active:not(.disabled) { transform: scale(0.98); }
+  .drawer-closed-face.hidden { display: none; }
+  .drawer-open-cta {
+    background: #22c55e;
+    color: #052e16;
+    font-size: 13.5px;
+    font-weight: 900;
+    padding: 7px 14px;
+    border-radius: 9px;
+    border: none;
+    box-shadow: 0 3px 0 #15803d;
+  }
+  .drawer-closed-face.disabled .drawer-open-cta {
+    background: #3f3f46;
+    color: #a1a1aa;
+    box-shadow: none;
+  }
+  .drawer-slot-handle {
+    width: 54px; height: 10px;
+    background: #09090b;
+    border: 1.5px solid #52525b;
+    border-radius: 999px;
+    box-shadow: inset 0 3px 5px rgba(0,0,0,0.9);
+  }
+  @keyframes pulseDrawer {
+    0%, 100% { box-shadow: 0 0 10px rgba(34,197,94,0.35); }
+    50%      { box-shadow: 0 0 22px rgba(34,197,94,0.85); }
+  }
+
+  .cash-drawer-3d {
+    background: linear-gradient(180deg, #1f2937 0%, #0f172a 100%);
+    border: 3px solid #52525b;
+    border-bottom-width: 7px;
+    border-radius: 12px;
+    padding: 8px 8px 9px;
+    box-shadow: inset 0 8px 18px rgba(0,0,0,0.8), 0 10px 18px rgba(0,0,0,0.55);
+    transform: rotateX(8deg) translateY(0);
+    transform-origin: top center;
+    animation: slideDrawerOut 0.34s cubic-bezier(0.2, 1, 0.3, 1);
+  }
+  .cash-drawer-3d.hidden { display: none; }
+  @keyframes slideDrawerOut {
+    from { opacity: 0; transform: rotateX(32deg) translateY(-28px) scaleY(0.72); }
+    to   { opacity: 1; transform: rotateX(8deg) translateY(0) scaleY(1); }
+  }
+
+  .bill-compartments { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .bill-well {
+    background: #070b14; border: 2px solid #374151; border-radius: 8px;
+    padding: 7px 6px 8px; position: relative;
+    box-shadow: inset 0 6px 12px rgba(0,0,0,0.9);
+  }
+  .bill-stack-btn {
+    width: 100%; padding: 0; border: none; background: transparent; cursor: pointer;
+    position: relative; display: block; transition: transform 0.08s;
+  }
+  .bill-stack-btn::before, .bill-stack-btn::after {
+    content: ''; position: absolute; left: 2px; right: 2px; height: 9px; border-radius: 0 0 4px 4px; z-index: 0;
   }
   .bill-stack-btn.s5000::before { background: #c27849; bottom: -3px; }
   .bill-stack-btn.s5000::after  { background: #9a552a; bottom: -6px; left: 4px; right: 4px; }
   .bill-stack-btn.s1000::before { background: #60a5fa; bottom: -3px; }
   .bill-stack-btn.s1000::after  { background: #2563eb; bottom: -6px; left: 4px; right: 4px; }
-  .bill-stack-btn svg {
-    width: 100%;
-    height: auto;
-    display: block;
-    position: relative;
-    z-index: 2;
-    border-radius: 5px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
-  }
+  .bill-stack-btn svg { width: 100%; height: auto; display: block; position: relative; z-index: 2; border-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.55); }
   .bill-stack-btn:active { transform: translateY(3px) scale(0.97); }
-  /* 스테인리스 지폐 누름 집게 (실제 포스기 금전함 디테일!) */
   .metal-clip {
-    position: absolute;
-    top: 3px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 24px;
-    height: 30px;
-    z-index: 5;
-    pointer-events: none;
+    position: absolute; top: 2px; left: 50%; transform: translateX(-50%);
+    width: 22px; height: 27px; z-index: 5; pointer-events: none;
   }
   .metal-clip::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 5px; right: 5px; height: 22px;
+    content: ''; position: absolute; top: 0; left: 5px; right: 5px; height: 19px;
     background: linear-gradient(90deg, #9ca3af, #f3f4f6 45%, #6b7280);
-    border-radius: 3px 3px 6px 6px;
-    box-shadow: 0 3px 5px rgba(0,0,0,0.55);
+    border-radius: 3px 3px 5px 5px; box-shadow: 0 3px 4px rgba(0,0,0,0.55);
   }
   .metal-clip::after {
-    content: '';
-    position: absolute;
-    bottom: 2px; left: 2px; right: 2px; height: 9px;
-    background: linear-gradient(180deg, #374151, #111827);
-    border-radius: 4px;
-    box-shadow: 0 2px 3px rgba(0,0,0,0.6);
+    content: ''; position: absolute; bottom: 2px; left: 2px; right: 2px; height: 8px;
+    background: linear-gradient(180deg, #374151, #111827); border-radius: 4px;
   }
 
-  /* 아랫칸: 오목한 동전 4칸 */
-  .coin-compartments {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 7px;
-  }
+  .coin-compartments { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .coin-well {
-    background: radial-gradient(ellipse at center 65%, #1e293b 0%, #090d16 80%);
-    border: 2px solid #374151;
-    border-radius: 10px 10px 14px 14px;
-    padding: 7px 3px 6px;
-    box-shadow: inset 0 6px 12px rgba(0,0,0,0.85);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    gap: 3px;
+    background: radial-gradient(ellipse at center 65%, #1e293b 0%, #070b14 82%);
+    border: 2px solid #374151; border-radius: 9px 9px 13px 13px;
+    padding: 6px 2px 5px; box-shadow: inset 0 6px 12px rgba(0,0,0,0.88);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2px;
   }
   .coin-btn {
-    border: none;
-    background: transparent;
-    padding: 0;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.08s;
-    filter: drop-shadow(0 4px 3px rgba(0,0,0,0.65));
+    border: none; background: transparent; padding: 0; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.08s; filter: drop-shadow(0 4px 3px rgba(0,0,0,0.7));
   }
-  .coin-btn:active { transform: translateY(3px) scale(0.91); }
-  .coin-cap {
-    font-size: 10px;
-    font-weight: 800;
-    color: #9ca3af;
-    letter-spacing: -0.2px;
-  }
+  .coin-btn:active { transform: translateY(3px) scale(0.9); }
+  .coin-cap { font-size: 9.5px; font-weight: 800; color: #9ca3af; }
+  .drawer-handle { width: 66px; height: 4px; background: #71717a; border-radius: 999px; margin: 7px auto 0; }
 
-  /* 금전함 하단 손잡이 + 액션 버튼 */
-  .drawer-handle {
-    width: 72px; height: 5px; background: #52525b; border-radius: 999px;
-    margin: 8px auto 0;
-  }
-  .action-bar {
-    display: grid; grid-template-columns: 0.9fr 1fr 2.1fr; gap: 8px; margin-top: 9px;
-  }
+  .action-bar { display: grid; grid-template-columns: 0.9fr 1fr 2.1fr; gap: 7px; margin-top: 8px; }
   .btn-act {
-    padding: 12px 6px; border: none; border-radius: 11px; font-size: 14px; font-weight: 900;
-    cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.3);
+    padding: 11px 6px; border: none; border-radius: 11px; font-size: 13.5px; font-weight: 900;
+    cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.35);
   }
   .btn-act:active { transform: translateY(2px); box-shadow: none; }
   .btn-clear { background: #64748b; color: #fff; }
   .btn-hint  { background: #fbbf24; color: #451a03; }
-  .btn-give  { background: #22c55e; color: #052e16; font-size: 15.5px; }
+  .btn-give  { background: #22c55e; color: #052e16; font-size: 15px; }
   .btn-give:disabled { background: #3f3f46; color: #71717a; cursor: not-allowed; box-shadow: none; }
 
-  .toast {
-    margin-top: 8px; padding: 8px 11px; border-radius: 10px; font-size: 13px; font-weight: 800; text-align: center; display: none;
-  }
+  .toast { margin-top: 7px; padding: 8px 10px; border-radius: 9px; font-size: 12.5px; font-weight: 800; text-align: center; display: none; }
   .toast.ok { display: block; background: #dcfce7; color: #166534; border: 2px solid #4ade80; }
   .toast.ng { display: block; background: #fee2e2; color: #991b1b; border: 2px solid #f87171; }
 
   .hint-drawer {
-    margin-top: 8px; background: #fffbeb; border: 2px solid #f59e0b; border-radius: 10px;
-    padding: 9px; display: none; text-align: center; color: #78350f;
+    margin-top: 7px; background: #fffbeb; border: 2px solid #f59e0b; border-radius: 9px;
+    padding: 8px; display: none; text-align: center; color: #78350f;
   }
   .hint-drawer.show { display: block; }
   .vert-math {
-    display: inline-block; font-family: 'Consolas', monospace; font-size: 19px; font-weight: 900;
-    text-align: right; background: #fff; padding: 5px 15px; border-radius: 8px;
+    display: inline-block; font-family: 'Consolas', monospace; font-size: 18px; font-weight: 900;
+    text-align: right; background: #fff; padding: 5px 14px; border-radius: 7px;
     border: 1px solid #fcd34d; color: #0f172a; margin-top: 4px; line-height: 1.25;
   }
   .vert-math .bar { border-top: 2px solid #0f172a; padding-top: 2px; color: #0284c7; }
 
+  .flying-money {
+    position: fixed; z-index: 9999; pointer-events: none;
+    transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.34s ease-out;
+    filter: drop-shadow(0 8px 10px rgba(0,0,0,0.45));
+  }
+
   /* 모달 */
   .modal-backdrop {
-    position: absolute; inset: 0; background: rgba(15, 23, 42, 0.8);
+    position: absolute; inset: 0; background: rgba(15, 23, 42, 0.82);
     display: none; justify-content: center; align-items: center; padding: 14px; z-index: 50;
   }
   .modal-backdrop.show { display: flex; }
   .modal {
-    width: 100%; max-width: 420px; background: #fff; border-radius: 18px;
+    width: 100%; max-width: 420px; background: #fff; color: #0f172a; border-radius: 18px;
     padding: 16px; border: 3px solid #0f172a; text-align: center;
   }
-  .modal h2 { margin: 0 0 6px; font-size: 20px; }
-  .modal .sub { font-size: 12.5px; color: #64748b; margin-bottom: 10px; }
+  .modal h2 { margin: 0 0 6px; font-size: 19px; }
+  .modal .sub { font-size: 12px; color: #64748b; margin-bottom: 10px; }
   .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 10px 0; }
   .stat-box { background: #f1f5f9; border-radius: 10px; padding: 9px 4px; }
-  .stat-box .n { font-size: 17px; font-weight: 900; color: #0284c7; }
+  .stat-box .n { font-size: 16.5px; font-weight: 900; color: #0284c7; }
   .stat-box .l { font-size: 10.5px; font-weight: 700; color: #64748b; }
   .shop-list { display: flex; flex-direction: column; gap: 7px; margin: 10px 0; text-align: left; }
   .shop-item {
@@ -489,9 +457,8 @@
   .buy-btn:disabled:not(.owned) { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
   .primary-btn {
     width: 100%; padding: 11px; border: none; border-radius: 11px; background: #0284c7;
-    color: #fff; font-size: 14.5px; font-weight: 900; cursor: pointer; margin-top: 6px;
+    color: #fff; font-size: 14px; font-weight: 900; cursor: pointer; margin-top: 6px;
   }
-  @keyframes pop { from { transform: scale(0.75); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
 </style>
 </head>
 <body>
@@ -500,7 +467,7 @@
 
   <div class="topbar">
     <div class="brand-wrap">
-      <div class="store-name" id="storeName">🏪 시우 편의점 24시</div>
+      <div class="store-name" id="storeName">🏪 시우 편의점 3D</div>
       <span class="rank-tag" id="rankTag">🌱 초보 알바</span>
     </div>
     <div class="top-stats">
@@ -522,153 +489,110 @@
     </div>
   </div>
 
-  <!-- 편의점 카운터 장면 -->
-  <div class="store-scene">
-    <div class="shelf-bg">
-      <div class="deco-bar" id="decoBar">
-        <span class="deco-chip">🧃 음료 냉장고</span>
-      </div>
-      <div class="step-banner" id="stepBanner">1단계: 물건 바코드를 찍으세요!</div>
+  <!-- 실시간 THREE.JS 3D 편의점 매장 -->
+  <div class="stage-3d-wrap" id="stage3dWrap">
+    <canvas id="threeCanvas"></canvas>
+    <div class="hud-step" id="stepBanner">1단계: 3D 물건을 눌러 바코드를 찍으세요!</div>
+    <div class="hud-speech" id="speech">안녕하세요! 이거 계산해 주세요~</div>
+    <div class="hud-paid" id="hudPaid">
+      <div class="lbl">손님이 낸 돈</div>
+      <div class="val" id="paidVal">1,000원</div>
     </div>
-
-    <div class="customer-row">
-      <div class="customer-stage" id="customerStage">
-        <div class="customer-3d enter" id="avatar"></div>
-      </div>
-      <div class="bubble" id="speech">안녕하세요! 이거 계산해 주세요~</div>
-    </div>
-
-    <div class="counter-mat">
-      <div class="items-zone" id="itemsZone"></div>
-      <div class="paid-zone" id="paidZone">
-        <div class="lbl">손님이 낸 돈</div>
-        <div class="val" id="paidVal">스캔 대기</div>
-        <div class="paid-visual" id="paidVisual"></div>
-      </div>
-    </div>
+    <div class="scan-hud-bar" id="scanHudBar"></div>
   </div>
 
   <!-- POS 모니터 + 거스름돈 접시 -->
-  <div class="pos-panel">
-    <div class="pos-grid">
-      <div class="pos-screen">
-        <div class="pos-head">
-          <span>SIWOO POS v3.0</span>
-          <span id="posClock">DAY 1</span>
-        </div>
-        <div class="pos-lines" id="posLines">
-          <div style="color:#64748b">물건 바코드를 눌러 찍으세요...</div>
-        </div>
-        <div class="pos-totals">
-          <span class="t-lbl">합계</span>
-          <span class="t-val" id="posTotal">0원</span>
-        </div>
+  <div class="pos-strip">
+    <div class="pos-mini">
+      <div class="lines" id="posLines"><span style="color:#64748b">물건 바코드를 찍으세요...</span></div>
+      <div class="tot"><span>합계</span><span id="posTotal">0원</span></div>
+    </div>
+    <div class="tray-mini">
+      <div class="head">
+        <span class="lbl">거스름돈 트레이 (터치=빼기)</span>
+        <span class="sum" id="traySum">0원</span>
       </div>
-
-      <div class="change-tray">
-        <div class="tray-top">
-          <span class="lbl">거스름돈 트레이 (터치=빼기)</span>
-          <span class="sum" id="traySum">0원</span>
-        </div>
-        <div class="tray-chips" id="trayChips">
-          <span class="tray-hint">바코드를 찍으면 돈통이 열려요</span>
-        </div>
-      </div>
+      <div class="tray-chips" id="trayChips"><span style="font-size:10px;color:#93c5fd">스캔하면 돈통이 열려요</span></div>
     </div>
   </div>
 
-  <!-- 진짜 포스기 철제 돈통 (CASH DRAWER) -->
+  <!-- 진짜 3D 원근 철제 금전함 (CASH DRAWER) -->
   <div class="drawer-unit">
-    <div class="drawer-front-bar">
-      <div class="drawer-label">
-        <span class="drawer-led" id="drawerLed"></span>
+    <div class="drawer-bar">
+      <div class="drawer-lbl">
+        <span class="led" id="drawerLed"></span>
         <span id="drawerStatus">🔒 금전함 닫힘 (물건 바코드 먼저 스캔)</span>
       </div>
-      <div class="keyhole" title="금전함 열쇠구멍"></div>
+      <div class="keyhole"></div>
     </div>
 
-    <div class="cash-tray-box locked" id="drawerInner">
-      <!-- 윗칸: 지폐 2칸 (5,000원 / 1,000원 실물 SVG + 누름집게) -->
+    <!-- 닫혀있는 철제 금전함 앞면 (누르면 철컥! 3D 서랍 열림) -->
+    <div class="drawer-closed-face disabled" id="drawerClosedFace" onclick="onClickOpenDrawer()">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="keyhole"></div>
+        <div class="drawer-slot-handle"></div>
+      </div>
+      <div class="drawer-open-cta" id="drawerOpenBtn">🔒 바코드 먼저 스캔</div>
+    </div>
+
+    <div class="cash-drawer-3d hidden" id="drawerInner">
       <div class="bill-compartments">
         <div class="bill-well">
           <div class="metal-clip"></div>
           <button class="bill-stack-btn s5000" onclick="takeMoney(5000, this)" aria-label="5000원 지폐">
-            <!-- 한국은행 오천원권 SVG -->
             <svg viewBox="0 0 220 104" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient id="bg5000" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#fde3c0"/>
-                  <stop offset="50%" stop-color="#f5be80"/>
-                  <stop offset="100%" stop-color="#e3944b"/>
+                  <stop offset="0%" stop-color="#fde3c0"/><stop offset="50%" stop-color="#f5be80"/><stop offset="100%" stop-color="#e3944b"/>
                 </linearGradient>
                 <linearGradient id="holo5000" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.7"/>
-                  <stop offset="50%" stop-color="#cbd5e1" stop-opacity="0.85"/>
-                  <stop offset="100%" stop-color="#fbcfe8" stop-opacity="0.7"/>
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.7"/><stop offset="50%" stop-color="#cbd5e1" stop-opacity="0.85"/><stop offset="100%" stop-color="#fbcfe8" stop-opacity="0.7"/>
                 </linearGradient>
               </defs>
               <rect width="220" height="104" rx="6" fill="url(#bg5000)" stroke="#9a4a1a" stroke-width="3"/>
               <rect x="6" y="6" width="208" height="92" rx="3" fill="none" stroke="#b45309" stroke-width="1" stroke-dasharray="3 2" opacity="0.65"/>
-              <!-- 홀로그램 띠 -->
               <rect x="28" y="8" width="11" height="88" fill="url(#holo5000)" opacity="0.7"/>
-              <!-- 좌측 오죽(대나무) 실루엣 -->
               <path d="M52 92 Q56 58 53 24 M53 50 Q64 42 70 46 M54 66 Q43 58 38 62 M53 35 Q62 28 67 31" stroke="#92400e" stroke-width="2" fill="none" opacity="0.45"/>
-              <!-- 중앙 우측 율곡 이이 초상 프레임 -->
               <ellipse cx="145" cy="54" rx="28" ry="34" fill="#f9d2a2" stroke="#b45309" stroke-width="1.2" opacity="0.85"/>
-              <!-- 전통 관모 + 인물 실루엣 -->
               <path d="M133 34 L157 34 L154 24 L136 24 Z" fill="#7c2d12" opacity="0.7"/>
               <circle cx="145" cy="45" r="10" fill="#9a4a1a" opacity="0.65"/>
               <path d="M126 78 Q145 58 164 78 Z" fill="#9a4a1a" opacity="0.6"/>
-              <!-- 한국은행 오천원 표기 -->
-              <text x="14" y="27" font-size="17" font-weight="900" fill="#7c2d12" font-family="Arial, sans-serif">5000</text>
+              <text x="14" y="27" font-size="17" font-weight="900" fill="#7c2d12" font-family="Arial">5000</text>
               <text x="64" y="24" font-size="10.5" font-weight="900" fill="#7c2d12">한국은행</text>
               <text x="64" y="39" font-size="13" font-weight="900" fill="#9a3412">오천원</text>
               <text x="14" y="92" font-size="9" font-weight="700" fill="#7c2d12" opacity="0.75">BANK OF KOREA</text>
-              <text x="166" y="92" font-size="17" font-weight="900" fill="#7c2d12" font-family="Arial, sans-serif">5000</text>
-              <!-- 붉은 도장 -->
+              <text x="166" y="92" font-size="17" font-weight="900" fill="#7c2d12" font-family="Arial">5000</text>
               <rect x="82" y="54" width="13" height="13" rx="2" fill="#dc2626" opacity="0.72"/>
               <text x="84.5" y="63.5" font-size="7.5" font-weight="900" fill="#fff">총재</text>
             </svg>
           </button>
         </div>
-
         <div class="bill-well">
           <div class="metal-clip"></div>
           <button class="bill-stack-btn s1000" onclick="takeMoney(1000, this)" aria-label="1000원 지폐">
-            <!-- 한국은행 천원권 SVG -->
             <svg viewBox="0 0 220 104" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient id="bg1000" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#e0f2fe"/>
-                  <stop offset="50%" stop-color="#93c5fd"/>
-                  <stop offset="100%" stop-color="#4b8df8"/>
+                  <stop offset="0%" stop-color="#e0f2fe"/><stop offset="50%" stop-color="#93c5fd"/><stop offset="100%" stop-color="#4b8df8"/>
                 </linearGradient>
                 <linearGradient id="holo1000" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.8"/>
-                  <stop offset="50%" stop-color="#c4b5fd" stop-opacity="0.75"/>
-                  <stop offset="100%" stop-color="#99f6e4" stop-opacity="0.8"/>
+                  <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.8"/><stop offset="50%" stop-color="#c4b5fd" stop-opacity="0.75"/><stop offset="100%" stop-color="#99f6e4" stop-opacity="0.8"/>
                 </linearGradient>
               </defs>
               <rect width="220" height="104" rx="6" fill="url(#bg1000)" stroke="#1d4ed8" stroke-width="3"/>
               <rect x="6" y="6" width="208" height="92" rx="3" fill="none" stroke="#1e40af" stroke-width="1" stroke-dasharray="3 2" opacity="0.6"/>
-              <!-- 은선 -->
               <rect x="28" y="8" width="9" height="88" fill="url(#holo1000)" opacity="0.75"/>
-              <!-- 매화 꽃 장식 -->
-              <circle cx="55" cy="60" r="6" fill="#1d4ed8" opacity="0.22"/>
-              <circle cx="67" cy="48" r="5" fill="#1d4ed8" opacity="0.22"/>
+              <circle cx="55" cy="60" r="6" fill="#1d4ed8" opacity="0.22"/><circle cx="67" cy="48" r="5" fill="#1d4ed8" opacity="0.22"/>
               <path d="M44 82 Q58 64 74 44" stroke="#1e3a8a" stroke-width="2" fill="none" opacity="0.35"/>
-              <!-- 퇴계 이황 초상 프레임 -->
               <ellipse cx="145" cy="54" rx="28" ry="34" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2" opacity="0.85"/>
               <path d="M135 32 L155 32 L152 24 L138 24 Z" fill="#1e3a8a" opacity="0.7"/>
               <circle cx="145" cy="45" r="10" fill="#1e40af" opacity="0.65"/>
               <path d="M126 78 Q145 58 164 78 Z" fill="#1e40af" opacity="0.6"/>
-              <!-- 한국은행 천원 표기 -->
-              <text x="14" y="27" font-size="17" font-weight="900" fill="#1e3a8a" font-family="Arial, sans-serif">1000</text>
+              <text x="14" y="27" font-size="17" font-weight="900" fill="#1e3a8a" font-family="Arial">1000</text>
               <text x="64" y="24" font-size="10.5" font-weight="900" fill="#1e3a8a">한국은행</text>
               <text x="64" y="39" font-size="13" font-weight="900" fill="#1d4ed8">천원</text>
               <text x="14" y="92" font-size="9" font-weight="700" fill="#1e3a8a" opacity="0.8">BANK OF KOREA</text>
-              <text x="166" y="92" font-size="17" font-weight="900" fill="#1e3a8a" font-family="Arial, sans-serif">1000</text>
-              <!-- 붉은 도장 -->
+              <text x="166" y="92" font-size="17" font-weight="900" fill="#1e3a8a" font-family="Arial">1000</text>
               <rect x="82" y="54" width="13" height="13" rx="2" fill="#dc2626" opacity="0.72"/>
               <text x="84.5" y="63.5" font-size="7.5" font-weight="900" fill="#fff">총재</text>
             </svg>
@@ -676,96 +600,32 @@
         </div>
       </div>
 
-      <!-- 아랫칸: 동전 4칸 (500원·100원·50원·10원 실제 크기 비율 + 도안 SVG) -->
       <div class="coin-compartments">
-        <!-- 500원 (두루미) -->
         <div class="coin-well">
-          <button class="coin-btn" onclick="takeMoney(500, this)" aria-label="500원 동전">
-            <svg width="64" height="64" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <radialGradient id="c500g" cx="32%" cy="28%" r="72%">
-                  <stop offset="0%" stop-color="#ffffff"/>
-                  <stop offset="55%" stop-color="#d4d8e0"/>
-                  <stop offset="100%" stop-color="#7c8594"/>
-                </radialGradient>
-              </defs>
-              <circle cx="50" cy="50" r="47" fill="url(#c500g)" stroke="#64748b" stroke-width="3.5"/>
-              <circle cx="50" cy="50" r="41" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="2.5 2"/>
-              <!-- 두루미 날개 실루엣 -->
-              <path d="M24 38 Q42 22 60 32 Q72 24 79 34 Q63 36 52 44 Q38 40 24 38 Z" fill="#64748b" opacity="0.4"/>
-              <text x="50" y="63" text-anchor="middle" font-size="31" font-weight="900" fill="#1e293b" font-family="Arial, sans-serif">500</text>
-              <text x="50" y="81" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">한국은행</text>
-            </svg>
+          <button class="coin-btn" onclick="takeMoney(500, this)" aria-label="500원">
+            <svg width="58" height="58" viewBox="0 0 100 100"><defs><radialGradient id="c500g" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#d4d8e0"/><stop offset="100%" stop-color="#7c8594"/></radialGradient></defs><circle cx="50" cy="50" r="47" fill="url(#c500g)" stroke="#64748b" stroke-width="3.5"/><circle cx="50" cy="50" r="41" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="2.5 2"/><path d="M24 38 Q42 22 60 32 Q72 24 79 34 Q63 36 52 44 Z" fill="#64748b" opacity="0.4"/><text x="50" y="63" text-anchor="middle" font-size="31" font-weight="900" fill="#1e293b" font-family="Arial">500</text><text x="50" y="81" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">한국은행</text></svg>
           </button>
           <span class="coin-cap">500원</span>
         </div>
-
-        <!-- 100원 (이순신/은화) -->
         <div class="coin-well">
-          <button class="coin-btn" onclick="takeMoney(100, this)" aria-label="100원 동전">
-            <svg width="56" height="56" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <radialGradient id="c100g" cx="32%" cy="28%" r="72%">
-                  <stop offset="0%" stop-color="#ffffff"/>
-                  <stop offset="58%" stop-color="#dfe4ec"/>
-                  <stop offset="100%" stop-color="#8b95a5"/>
-                </radialGradient>
-              </defs>
-              <circle cx="50" cy="50" r="47" fill="url(#c100g)" stroke="#64748b" stroke-width="3.5"/>
-              <circle cx="50" cy="50" r="41" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 2"/>
-              <text x="50" y="29" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">백 원</text>
-              <text x="50" y="63" text-anchor="middle" font-size="31" font-weight="900" fill="#1e293b" font-family="Arial, sans-serif">100</text>
-              <text x="50" y="81" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">한국은행</text>
-            </svg>
+          <button class="coin-btn" onclick="takeMoney(100, this)" aria-label="100원">
+            <svg width="52" height="52" viewBox="0 0 100 100"><defs><radialGradient id="c100g" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#fff"/><stop offset="58%" stop-color="#dfe4ec"/><stop offset="100%" stop-color="#8b95a5"/></radialGradient></defs><circle cx="50" cy="50" r="47" fill="url(#c100g)" stroke="#64748b" stroke-width="3.5"/><circle cx="50" cy="50" r="41" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 2"/><text x="50" y="29" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">백 원</text><text x="50" y="63" text-anchor="middle" font-size="31" font-weight="900" fill="#1e293b" font-family="Arial">100</text><text x="50" y="81" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">한국은행</text></svg>
           </button>
           <span class="coin-cap">100원</span>
         </div>
-
-        <!-- 50원 (벼이삭 · 옅은 금빛/황동) -->
         <div class="coin-well">
-          <button class="coin-btn" onclick="takeMoney(50, this)" aria-label="50원 동전">
-            <svg width="50" height="50" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <radialGradient id="c50g" cx="32%" cy="28%" r="72%">
-                  <stop offset="0%" stop-color="#fefce8"/>
-                  <stop offset="55%" stop-color="#e9d999"/>
-                  <stop offset="100%" stop-color="#a58e49"/>
-                </radialGradient>
-              </defs>
-              <circle cx="50" cy="50" r="47" fill="url(#c50g)" stroke="#8c7330" stroke-width="3.5"/>
-              <circle cx="50" cy="50" r="41" fill="none" stroke="#a58e49" stroke-width="1.6" stroke-dasharray="2 2"/>
-              <!-- 벼 이삭 -->
-              <path d="M30 28 Q50 20 70 28" stroke="#856b26" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.5"/>
-              <text x="50" y="64" text-anchor="middle" font-size="34" font-weight="900" fill="#544214" font-family="Arial, sans-serif">50</text>
-              <text x="50" y="82" text-anchor="middle" font-size="11" font-weight="800" fill="#735b1c">한국은행</text>
-            </svg>
+          <button class="coin-btn" onclick="takeMoney(50, this)" aria-label="50원">
+            <svg width="46" height="46" viewBox="0 0 100 100"><defs><radialGradient id="c50g" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#fefce8"/><stop offset="55%" stop-color="#e9d999"/><stop offset="100%" stop-color="#a58e49"/></radialGradient></defs><circle cx="50" cy="50" r="47" fill="url(#c50g)" stroke="#8c7330" stroke-width="3.5"/><circle cx="50" cy="50" r="41" fill="none" stroke="#a58e49" stroke-width="1.6" stroke-dasharray="2 2"/><path d="M30 28 Q50 20 70 28" stroke="#856b26" stroke-width="3" fill="none" opacity="0.5"/><text x="50" y="64" text-anchor="middle" font-size="34" font-weight="900" fill="#544214" font-family="Arial">50</text><text x="50" y="82" text-anchor="middle" font-size="11" font-weight="800" fill="#735b1c">한국은행</text></svg>
           </button>
           <span class="coin-cap">50원</span>
         </div>
-
-        <!-- 10원 (다보탑 · 구리빛 적동색) -->
         <div class="coin-well">
-          <button class="coin-btn" onclick="takeMoney(10, this)" aria-label="10원 동전">
-            <svg width="45" height="45" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <radialGradient id="c10g" cx="32%" cy="28%" r="72%">
-                  <stop offset="0%" stop-color="#ffedd5"/>
-                  <stop offset="55%" stop-color="#e39252"/>
-                  <stop offset="100%" stop-color="#9a4b1a"/>
-                </radialGradient>
-              </defs>
-              <circle cx="50" cy="50" r="47" fill="url(#c10g)" stroke="#7c3812" stroke-width="3.5"/>
-              <circle cx="50" cy="50" r="41" fill="none" stroke="#b45309" stroke-width="1.6"/>
-              <!-- 다보탑 미니 실루엣 -->
-              <path d="M40 31 L60 31 M44 25 L56 25 M47 20 L53 20" stroke="#7c2d12" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
-              <text x="50" y="64" text-anchor="middle" font-size="35" font-weight="900" fill="#431407" font-family="Arial, sans-serif">10</text>
-              <text x="50" y="82" text-anchor="middle" font-size="11" font-weight="800" fill="#7c2d12">한국은행</text>
-            </svg>
+          <button class="coin-btn" onclick="takeMoney(10, this)" aria-label="10원">
+            <svg width="42" height="42" viewBox="0 0 100 100"><defs><radialGradient id="c10g" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffedd5"/><stop offset="55%" stop-color="#e39252"/><stop offset="100%" stop-color="#9a4b1a"/></radialGradient></defs><circle cx="50" cy="50" r="47" fill="url(#c10g)" stroke="#7c3812" stroke-width="3.5"/><circle cx="50" cy="50" r="41" fill="none" stroke="#b45309" stroke-width="1.6"/><path d="M40 31 L60 31 M44 25 L56 25 M47 20 L53 20" stroke="#7c2d12" stroke-width="3" opacity="0.55"/><text x="50" y="64" text-anchor="middle" font-size="35" font-weight="900" fill="#431407" font-family="Arial">10</text><text x="50" y="82" text-anchor="middle" font-size="11" font-weight="800" fill="#7c2d12">한국은행</text></svg>
           </button>
           <span class="coin-cap">10원</span>
         </div>
       </div>
-
       <div class="drawer-handle"></div>
     </div>
 
@@ -782,7 +642,7 @@
   <!-- 영업 마감 모달 -->
   <div class="modal-backdrop" id="dayModal">
     <div class="modal">
-      <div style="font-size:46px" id="dayEmoji">🎉</div>
+      <div style="font-size:44px" id="dayEmoji">🎉</div>
       <h2 id="dayTitle">DAY 1 영업 마감!</h2>
       <div class="sub" id="daySub">오늘도 정확하게 계산했어요!</div>
       <div class="stats-row">
@@ -790,7 +650,7 @@
         <div class="stat-box"><div class="n" id="mSales">0원</div><div class="l">오늘 매출</div></div>
         <div class="stat-box"><div class="n" id="mWage">+0원</div><div class="l">받은 알바비</div></div>
       </div>
-      <button class="primary-btn" style="background:#f59e0b" onclick="closeDayOpenShop()">🛒 알바비로 매장 꾸미기</button>
+      <button class="primary-btn" style="background:#f59e0b" onclick="closeDayOpenShop()">🛒 알바비로 3D 매장 꾸미기</button>
       <button class="primary-btn" onclick="nextDay()">다음 날 출근하기 (DAY +1) ▶</button>
     </div>
   </div>
@@ -798,7 +658,7 @@
   <!-- 꾸미기 샵 모달 -->
   <div class="modal-backdrop" id="shopModal">
     <div class="modal">
-      <h2>🛒 시우 편의점 꾸미기</h2>
+      <h2>🛒 3D 시우 편의점 꾸미기</h2>
       <div class="sub">모은 알바비: <strong id="shopWage" style="color:#d97706">0원</strong></div>
       <div class="shop-list" id="shopList"></div>
       <button class="primary-btn" onclick="closeShop()">카운터로 돌아가기</button>
@@ -807,234 +667,52 @@
 </div>
 
 <script>
+// ==================== 게임 데이터 & 상태 ====================
 const ITEMS_BASE = [
-  { icon: '🍬', name: '새콤젤리' },
-  { icon: '🍙', name: '삼각김밥' },
-  { icon: '🥛', name: '초코우유' },
-  { icon: '🍪', name: '초코쿠키' },
-  { icon: '🧃', name: '사과주스' },
-  { icon: '🍩', name: '도넛' },
-  { icon: '🌭', name: '핫도그' },
-  { icon: '🍟', name: '감자과자' }
+  { type: 'donut',   icon: '🍩', name: '도넛', color: 0xf472b6 },
+  { type: 'onigiri', icon: '🍙', name: '삼각김밥', color: 0xf8fafc },
+  { type: 'milk',    icon: '🥛', name: '초코우유', color: 0x92400e },
+  { type: 'juice',   icon: '🧃', name: '사과주스', color: 0xef4444 },
+  { type: 'cookie',  icon: '🍪', name: '초코쿠키', color: 0xd97706 },
+  { type: 'jelly',   icon: '🍬', name: '새콤젤리', color: 0xa855f7 },
+  { type: 'chips',   icon: '🍟', name: '감자과자', color: 0xfacc15 }
 ];
 const CUSTOMERS_3D = [
-  { name: '민준', hair: '#27272a', shirt: '#3b82f6', shirtDark: '#1d4ed8', skin: '#ffd6b5', skinDark: '#eab088', style: 'boy', cap: '#ef4444' },
-  { name: '서연', hair: '#451a03', shirt: '#ec4899', shirtDark: '#be185d', skin: '#ffe0c8', skinDark: '#efb894', style: 'girl', ribbon: '#facc15' },
-  { name: '아저씨', hair: '#1e293b', shirt: '#10b981', shirtDark: '#047857', skin: '#f5c6a0', skinDark: '#d99e72', style: 'glasses' },
-  { name: '아주머니', hair: '#57280b', shirt: '#a855f7', shirtDark: '#7e22ce', skin: '#ffd8ba', skinDark: '#e6ae86', style: 'bob' },
-  { name: '형아', hair: '#18181b', shirt: '#f97316', shirtDark: '#c2410c', skin: '#f8cbab', skinDark: '#dfa278', style: 'hoodie' },
-  { name: '할머니', hair: '#cbd5e1', shirt: '#14b8a6', shirtDark: '#0f766e', skin: '#ffe1c6', skinDark: '#e6b793', style: 'grandma' }
+  { shirt: 0x2563eb, pants: 0x1e3a8a, skin: 0xffd3b0, hair: 0x1e293b, cap: 0xef4444, style: 'boy' },
+  { shirt: 0xec4899, pants: 0x831843, skin: 0xffe0c6, hair: 0x451a03, ribbon: 0xfacc15, style: 'girl' },
+  { shirt: 0x059669, pants: 0x1e293b, skin: 0xf4c29f, hair: 0x0f172a, style: 'glasses' },
+  { shirt: 0x9333ea, pants: 0x3b0764, skin: 0xffd7b8, hair: 0x5c2b0e, style: 'bob' },
+  { shirt: 0xea580c, pants: 0x334155, skin: 0xf7c9a6, hair: 0x18181b, style: 'hoodie' },
+  { shirt: 0x0d9488, pants: 0x134e4a, skin: 0xffe0c4, hair: 0xdbeafe, style: 'grandma' }
 ];
-
-function renderCustomer3D(c, mood = 'normal') {
-  const uid = Math.random().toString(36).slice(2, 7);
-  // 표정
-  let eyes = `
-    <ellipse cx="38" cy="44" rx="4.2" ry="4.8" fill="#1e293b"/>
-    <circle cx="36.6" cy="42.4" r="1.5" fill="#fff"/>
-    <ellipse cx="62" cy="44" rx="4.2" ry="4.8" fill="#1e293b"/>
-    <circle cx="60.6" cy="42.4" r="1.5" fill="#fff"/>`;
-  let mouth = `<path d="M43 56 Q50 61 57 56" stroke="#7c2d12" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-  let extra = '';
-
-  if (mood === 'happy') {
-    eyes = `
-      <path d="M33 45 Q38 39 43 45" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M57 45 Q62 39 67 45" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-    mouth = `<path d="M41 54 Q50 66 59 54 Z" fill="#ef4444" stroke="#7c2d12" stroke-width="2"/>`;
-    extra = `<text x="76" y="24" font-size="18">✨</text>`;
-  } else if (mood === 'confused') {
-    mouth = `<path d="M44 58 Q50 54 56 58" stroke="#7c2d12" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-    extra = `<text x="76" y="24" font-size="16" font-weight="900" fill="#ef4444">?</text>`;
-  }
-
-  let hairTop = `<path d="M22 40 Q22 13 50 13 Q78 13 78 40 Q70 28 50 28 Q30 28 22 40 Z" fill="url(#hair${uid})"/>`;
-  let hairBack = '';
-  let acc = '';
-
-  if (c.style === 'boy') {
-    acc = `
-      <path d="M23 30 Q50 8 77 30 Z" fill="${c.cap}" stroke="#991b1b" stroke-width="1.5"/>
-      <path d="M21 30 Q50 25 84 31 Q74 35 21 30 Z" fill="#b91c1c"/>
-      <circle cx="50" cy="18" r="3" fill="#fde047"/>`;
-  } else if (c.style === 'girl') {
-    hairBack = `
-      <circle cx="20" cy="40" r="10" fill="url(#hair${uid})"/>
-      <circle cx="80" cy="40" r="10" fill="url(#hair${uid})"/>`;
-    acc = `<circle cx="25" cy="31" r="4.5" fill="${c.ribbon}"/><circle cx="75" cy="31" r="4.5" fill="${c.ribbon}"/>`;
-  } else if (c.style === 'bob') {
-    hairBack = `<ellipse cx="50" cy="44" rx="33" ry="26" fill="url(#hair${uid})"/>`;
-  } else if (c.style === 'grandma') {
-    hairBack = `<circle cx="50" cy="13" r="11" fill="url(#hair${uid})"/>`;
-    acc = `<circle cx="38" cy="44" r="7.5" fill="none" stroke="#475569" stroke-width="2"/><circle cx="62" cy="44" r="7.5" fill="none" stroke="#475569" stroke-width="2"/><line x1="45.5" y1="44" x2="54.5" y2="44" stroke="#475569" stroke-width="2"/>`;
-  } else if (c.style === 'glasses') {
-    acc = `<rect x="30" y="38" width="16" height="12" rx="4" fill="rgba(255,255,255,0.25)" stroke="#0f172a" stroke-width="2.2"/><rect x="54" y="38" width="16" height="12" rx="4" fill="rgba(255,255,255,0.25)" stroke="#0f172a" stroke-width="2.2"/><line x1="46" y1="44" x2="54" y2="44" stroke="#0f172a" stroke-width="2.2"/>`;
-  }
-
-  return `<svg viewBox="0 0 100 104" width="92" height="94" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <radialGradient id="skin${uid}" cx="35%" cy="30%" r="70%">
-        <stop offset="0%" stop-color="#fff4ea"/>
-        <stop offset="45%" stop-color="${c.skin}"/>
-        <stop offset="100%" stop-color="${c.skinDark}"/>
-      </radialGradient>
-      <linearGradient id="shirt${uid}" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="${c.shirt}"/>
-        <stop offset="100%" stop-color="${c.shirtDark}"/>
-      </linearGradient>
-      <radialGradient id="hair${uid}" cx="35%" cy="25%" r="75%">
-        <stop offset="0%" stop-color="#64748b" stop-opacity="0.35"/>
-        <stop offset="40%" stop-color="${c.hair}"/>
-        <stop offset="100%" stop-color="#0f172a"/>
-      </radialGradient>
-    </defs>
-    <!-- 바닥 그림자 -->
-    <ellipse cx="50" cy="99" rx="34" ry="5" fill="rgba(15,23,42,0.22)"/>
-    ${hairBack}
-    <!-- 입체 몸통(어깨+옷) -->
-    <path d="M16 100 Q18 72 50 72 Q82 72 84 100 Z" fill="url(#shirt${uid})" stroke="#0f172a" stroke-width="2"/>
-    <!-- 옷 하이라이트 (3D 입체감) -->
-    <path d="M26 96 Q28 79 44 77" stroke="rgba(255,255,255,0.38)" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <!-- 목 -->
-    <rect x="43" y="65" width="14" height="12" rx="5" fill="${c.skinDark}"/>
-    <!-- 귀 -->
-    <circle cx="22" cy="46" r="6" fill="url(#skin${uid})" stroke="#d4956a" stroke-width="1"/>
-    <circle cx="78" cy="46" r="6" fill="url(#skin${uid})" stroke="#d4956a" stroke-width="1"/>
-    <!-- 3D 입체 얼굴 -->
-    <ellipse cx="50" cy="45" rx="27" ry="26" fill="url(#skin${uid})" stroke="#d4956a" stroke-width="1.5"/>
-    <!-- 이마 3D 하이라이트 -->
-    <ellipse cx="40" cy="31" rx="8" ry="4" fill="rgba(255,255,255,0.45)" transform="rotate(-18 40 31)"/>
-    <!-- 볼터치 -->
-    <ellipse cx="32" cy="52" rx="5.5" ry="3.2" fill="#fb7185" opacity="0.45"/>
-    <ellipse cx="68" cy="52" rx="5.5" ry="3.2" fill="#fb7185" opacity="0.45"/>
-    <!-- 눈·코·입 -->
-    ${eyes}
-    <ellipse cx="50" cy="50" rx="2.2" ry="1.5" fill="${c.skinDark}"/>
-    ${mouth}
-    ${hairTop}
-    ${acc}
-    <!-- 카운터 위에 올린 양손 (돈 받을 준비!) -->
-    <circle cx="24" cy="94" r="7.5" fill="url(#skin${uid})" stroke="#d4956a" stroke-width="1.5"/>
-    <circle cx="76" cy="94" r="7.5" fill="url(#skin${uid})" stroke="#d4956a" stroke-width="1.5"/>
-    ${extra}
-  </svg>`;
-}
-
-// 실제 지폐/동전이 시작점 -> 목표점으로 날아가는 애니메이션!
-function animateFlyingMoney(val, fromEl, toEl, delay = 0) {
-  if (!fromEl || !toEl) return;
-  setTimeout(() => {
-    const fr = fromEl.getBoundingClientRect();
-    const tr = toEl.getBoundingClientRect();
-    const fly = document.createElement('div');
-    fly.className = 'flying-money';
-    fly.innerHTML = miniMoneySVG(val, 'tray');
-    const startX = fr.left + fr.width / 2 - 24;
-    const startY = fr.top + fr.height / 2 - 16;
-    const dx = (tr.left + tr.width / 2 - 24) - startX;
-    const dy = (tr.top + tr.height / 2 - 16) - startY;
-    fly.style.left = startX + 'px';
-    fly.style.top = startY + 'px';
-    fly.style.transform = 'translate(0, 0) scale(1.15) rotate(-6deg)';
-    document.body.appendChild(fly);
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        const rot = val >= 1000 ? 6 : 180;
-        fly.style.transform = `translate(${dx}px, ${dy}px) scale(0.95) rotate(${rot}deg)`;
-        fly.style.opacity = '0.9';
-      });
-    });
-    setTimeout(() => fly.remove(), 380);
-  }, delay);
-}
 const GREETINGS = [
   '안녕하세요! 이거 계산해 주세요~',
   '배고파요! 바코드 찍어주세요!',
   '시우 편의점이 제일 친절하대요!',
-  '안녕하세요, 계산 부탁드려요!',
   '맛있는 거 골랐어요! 얼마인가요?'
 ];
 const UPGRADES = [
-  { id: 'coffee', icon: '☕', name: '원두 커피머신', desc: '손님당 알바비 +100원 보너스', cost: 1500 },
-  { id: 'ice',    icon: '🍦', name: '아이스크림 냉동고', desc: '달콤한 아이스크림 신메뉴 추가!', cost: 2500 },
-  { id: 'cat',    icon: '🐱', name: '복 고양이 (마네키네코)', desc: '연속 성공 보너스 2배!', cost: 4000 },
-  { id: 'gold',   icon: '👑', name: '황금빛 프리미엄 간판', desc: '시우 편의점이 황금 간판으로 변신!', cost: 6500 }
+  { id: 'coffee', icon: '☕', name: '3D 원두 커피머신', desc: '카운터에 3D 커피머신 설치 + 알바비 +100원', cost: 1500 },
+  { id: 'ice',    icon: '🍦', name: '아이스크림 냉동고', desc: '3D 소프트콘 신메뉴 추가!', cost: 2500 },
+  { id: 'cat',    icon: '🐱', name: '3D 황금 복고양이', desc: '카운터에 황금 복고양이 + 콤보 보너스 2배', cost: 4000 },
+  { id: 'gold',   icon: '👑', name: '황금빛 프리미엄 간판', desc: '매장 간판이 황금 에디션으로 변신!', cost: 6500 }
 ];
 const CUSTOMERS_PER_DAY = 8;
 
 let state = loadState();
 function loadState() {
   try {
-    const saved = JSON.parse(localStorage.getItem('siwoo_mart_v1'));
-    if (saved && typeof saved.wage === 'number') return saved;
+    const s = JSON.parse(localStorage.getItem('siwoo_mart_v1'));
+    if (s && typeof s.wage === 'number') return s;
   } catch (e) {}
   return { day: 1, wage: 0, totalServed: 0, owned: [] };
 }
-function saveState() {
-  try { localStorage.setItem('siwoo_mart_v1', JSON.stringify(state)); } catch (e) {}
-}
+function saveState() { try { localStorage.setItem('siwoo_mart_v1', JSON.stringify(state)); } catch (e) {} }
 
-let level = 1;
-let soundOn = true;
-let customerIdx = 1;
-let daySales = 0;
-let dayWageEarned = 0;
-let dayFirstTry = 0;
-let combo = 0;
-let curQ = null;
-let scannedCounts = [];
-let drawerOpen = false;
-let tray = [];
-let hadWrong = false;
-let locked = false;
+let level = 1, soundOn = true, customerIdx = 1, daySales = 0, dayWageEarned = 0, dayFirstTry = 0, combo = 0;
+let curQ = null, scannedCounts = [], readyToOpenDrawer = false, drawerOpen = false, tray = [], hadWrong = false, locked = false;
 
-// 미니 실물 화폐 SVG 생성 (트레이 / 손님이 낸 돈 표시용)
-function miniMoneySVG(val, size = 'tray') {
-  const bw = size === 'paid' ? 54 : 52;
-  const bh = size === 'paid' ? 26 : 25;
-  const cs = size === 'paid' ? 28 : 30;
-  if (val === 5000) {
-    return `<svg width="${bw}" height="${bh}" viewBox="0 0 110 52" xmlns="http://www.w3.org/2000/svg">
-      <rect width="110" height="52" rx="4" fill="#f5be80" stroke="#9a4a1a" stroke-width="2.5"/>
-      <rect x="14" y="4" width="6" height="44" fill="#fef08a" opacity="0.65"/>
-      <ellipse cx="76" cy="26" rx="14" ry="17" fill="#f9d2a2" stroke="#b45309" stroke-width="1"/>
-      <text x="10" y="21" font-size="13" font-weight="900" fill="#7c2d12" font-family="Arial">5000</text>
-      <text x="10" y="42" font-size="10" font-weight="900" fill="#9a3412">오천원</text>
-    </svg>`;
-  }
-  if (val === 1000) {
-    return `<svg width="${bw}" height="${bh}" viewBox="0 0 110 52" xmlns="http://www.w3.org/2000/svg">
-      <rect width="110" height="52" rx="4" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2.5"/>
-      <rect x="14" y="4" width="5" height="44" fill="#e0f2fe" opacity="0.75"/>
-      <ellipse cx="76" cy="26" rx="14" ry="17" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
-      <text x="10" y="21" font-size="13" font-weight="900" fill="#1e3a8a" font-family="Arial">1000</text>
-      <text x="10" y="42" font-size="10" font-weight="900" fill="#1d4ed8">천원</text>
-    </svg>`;
-  }
-  const styles = {
-    500: { bg: '#d4d8e0', st: '#475569', fg: '#0f172a', sz: cs + 3 },
-    100: { bg: '#e2e8f0', st: '#64748b', fg: '#1e293b', sz: cs },
-    50:  { bg: '#e9d999', st: '#8c7330', fg: '#544214', sz: cs - 2 },
-    10:  { bg: '#e39252', st: '#7c3812', fg: '#431407', sz: cs - 4 }
-  };
-  const s = styles[val] || styles[100];
-  return `<svg width="${s.sz}" height="${s.sz}" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="30" cy="30" r="27" fill="${s.bg}" stroke="${s.st}" stroke-width="3"/>
-    <circle cx="30" cy="30" r="22" fill="none" stroke="${s.st}" stroke-width="1" stroke-dasharray="2 2" opacity="0.6"/>
-    <text x="30" y="37" text-anchor="middle" font-size="${val >= 100 ? 20 : 22}" font-weight="900" fill="${s.fg}" font-family="Arial">${val}</text>
-  </svg>`;
-}
-
-function breakdownPaid(amount) {
-  const res = [];
-  let rem = amount;
-  for (const d of [5000, 1000, 500, 100]) {
-    while (rem >= d) { res.push(d); rem -= d; }
-  }
-  return res;
-}
-
-// ================= Web Audio API 리얼 편의점 효과음 =================
+// ==================== Web Audio API 리얼 편의점 사운드 ====================
 let actx = null;
 function getCtx() {
   if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1044,14 +722,10 @@ function getCtx() {
 function playTone(freq, dur, type = 'sine', vol = 0.14, delay = 0) {
   if (!soundOn) return;
   try {
-    const ctx = getCtx();
-    const t = ctx.currentTime + delay;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(vol, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    const ctx = getCtx(), t = ctx.currentTime + delay;
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     osc.connect(g); g.connect(ctx.destination);
     osc.start(t); osc.stop(t + dur);
   } catch (e) {}
@@ -1059,73 +733,829 @@ function playTone(freq, dur, type = 'sine', vol = 0.14, delay = 0) {
 function playNoise(dur, filterFreq, vol = 0.12, delay = 0) {
   if (!soundOn) return;
   try {
-    const ctx = getCtx();
-    const bufLen = Math.floor(ctx.sampleRate * dur);
-    const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
-    const data = buf.getChannelData(0);
+    const ctx = getCtx(), bufLen = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate), data = buf.getChannelData(0);
     for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    const flt = ctx.createBiquadFilter();
-    flt.type = 'bandpass'; flt.frequency.value = filterFreq;
-    const g = ctx.createGain();
-    const t = ctx.currentTime + delay;
-    g.gain.setValueAtTime(vol, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = filterFreq;
+    const g = ctx.createGain(), t = ctx.currentTime + delay;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     src.connect(flt); flt.connect(g); g.connect(ctx.destination);
     src.start(t);
   } catch (e) {}
 }
-function sfxDoor() {
-  playTone(740, 0.24, 'sine', 0.12, 0);
-  playTone(1480, 0.18, 'sine', 0.04, 0);
-  playTone(587.3, 0.42, 'sine', 0.13, 0.19);
-  playTone(1174.6, 0.3, 'sine', 0.04, 0.19);
-}
-function sfxScan() { playTone(2650, 0.068, 'square', 0.09, 0); }
-function sfxDrawerOpen() {
-  playNoise(0.09, 600, 0.22, 0);
-  playTone(160, 0.08, 'triangle', 0.18, 0.02);
-  playTone(2093, 0.28, 'sine', 0.12, 0.08);
-  playTone(3136, 0.22, 'sine', 0.05, 0.08);
-}
-function sfxDrawerClose() {
-  playNoise(0.08, 450, 0.2, 0);
-  playTone(130, 0.09, 'triangle', 0.16, 0.01);
-}
-function sfxBill() {
-  playNoise(0.085, 2200, 0.18, 0);
-  playNoise(0.05, 3600, 0.1, 0.04);
-}
-function sfxCoin(val) {
-  const map = { 500: 1450, 100: 1850, 50: 2200, 10: 2600 };
-  const f = map[val] || 1800;
-  playTone(f, 0.09, 'triangle', 0.13, 0);
-  playTone(f * 1.48, 0.12, 'sine', 0.09, 0.035);
-}
-function sfxSuccess() {
-  playTone(523.2, 0.1, 'sine', 0.13, 0);
-  playTone(659.2, 0.1, 'sine', 0.13, 0.08);
-  playTone(784.0, 0.12, 'sine', 0.14, 0.16);
-  playTone(1046.5, 0.26, 'sine', 0.14, 0.24);
-}
-function sfxWrong() {
-  playTone(250, 0.14, 'sawtooth', 0.09, 0);
-  playTone(200, 0.2, 'sawtooth', 0.09, 0.12);
-}
+function sfxDoor() { playTone(740,0.22,'sine',0.12,0); playTone(587.3,0.4,'sine',0.13,0.18); }
+function sfxScan() { playTone(2650,0.068,'square',0.09,0); }
+function sfxDrawerOpen() { playNoise(0.09,600,0.22,0); playTone(160,0.08,'triangle',0.18,0.02); playTone(2093,0.28,'sine',0.12,0.08); }
+function sfxDrawerClose() { playNoise(0.08,450,0.2,0); playTone(130,0.09,'triangle',0.16,0.01); }
+function sfxBill() { playNoise(0.085,2200,0.18,0); playNoise(0.05,3600,0.1,0.04); }
+function sfxCoin(val) { const f = ({500:1450,100:1850,50:2200,10:2600})[val]||1800; playTone(f,0.09,'triangle',0.13,0); playTone(f*1.48,0.12,'sine',0.09,0.035); }
+function sfxSuccess() { playTone(523.2,0.1,'sine',0.13,0); playTone(659.2,0.1,'sine',0.13,0.08); playTone(784,0.12,'sine',0.14,0.16); playTone(1046.5,0.26,'sine',0.14,0.24); }
+function sfxWrong() { playTone(250,0.14,'sawtooth',0.09,0); playTone(200,0.2,'sawtooth',0.09,0.12); }
 
-function toggleSound() {
-  soundOn = !soundOn;
-  document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
-}
+function toggleSound() { soundOn = !soundOn; document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇'; }
 function fmt(n) { return n.toLocaleString('ko-KR') + '원'; }
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 function randInt(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
 
+// ==================== 고퀄리티 CANVAS TEXTURE 생성기 ====================
+const texCache = {};
+
+function makeTileTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#f8fafc'; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = '#e2e8f0'; g.fillRect(0, 0, 128, 128); g.fillRect(128, 128, 128, 128);
+  g.strokeStyle = '#cbd5e1'; g.lineWidth = 3;
+  g.strokeRect(0, 0, 128, 128); g.strokeRect(128, 128, 128, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6);
+  return t;
+}
+
+function makeWoodTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 512, 256);
+  gr.addColorStop(0, '#e3c092'); gr.addColorStop(0.5, '#d5a872'); gr.addColorStop(1, '#c8955c');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
+  g.strokeStyle = 'rgba(120, 72, 30, 0.14)'; g.lineWidth = 3;
+  for (let y = 8; y < 256; y += 14) {
+    g.beginPath(); g.moveTo(0, y);
+    g.bezierCurveTo(170, y + (y % 28 === 8 ? 5 : -5), 340, y - 4, 512, y + 2);
+    g.stroke();
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+function makeSignTexture(isGold = false) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = isGold ? '#b45309' : '#0369a1';
+  g.fillRect(0, 0, 512, 128);
+  g.fillStyle = isGold ? '#fbbf24' : '#38bdf8';
+  g.fillRect(0, 0, 512, 16); g.fillRect(0, 112, 512, 16);
+  g.fillStyle = '#ffffff';
+  g.font = 'bold 52px "Malgun Gothic", sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('SIWOO 24시 편의점', 256, 66);
+  return new THREE.CanvasTexture(c);
+}
+
+function makeBarcodeTexture() {
+  if (texCache.barcode) return texCache.barcode;
+  const c = document.createElement('canvas'); c.width = 128; c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 64);
+  g.fillStyle = '#0f172a';
+  const widths = [4,2,6,2,3,5,2,4,2,6,3,2,5,3,4,2,6,2,4];
+  let x = 10;
+  widths.forEach((w, i) => { if (i % 2 === 0) g.fillRect(x, 8, w, 38); x += w + 2; });
+  g.font = 'bold 11px monospace'; g.textAlign = 'center';
+  g.fillText('88012345', 64, 58);
+  texCache.barcode = new THREE.CanvasTexture(c);
+  return texCache.barcode;
+}
+
+// 3D 실제 한국은행 지폐 텍스처 (5,000원 / 1,000원)
+function makeBillTexture(val) {
+  const key = 'bill_' + val;
+  if (texCache[key]) return texCache[key];
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const g = c.getContext('2d');
+  const is5k = val === 5000;
+  const gr = g.createLinearGradient(0, 0, 256, 128);
+  if (is5k) { gr.addColorStop(0, '#fde3c0'); gr.addColorStop(0.5, '#f5be80'); gr.addColorStop(1, '#e3944b'); }
+  else      { gr.addColorStop(0, '#e0f2fe'); gr.addColorStop(0.5, '#93c5fd'); gr.addColorStop(1, '#4b8df8'); }
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
+  g.strokeStyle = is5k ? '#9a4a1a' : '#1d4ed8'; g.lineWidth = 6;
+  g.strokeRect(4, 4, 248, 120);
+  // 홀로그램 띠
+  g.fillStyle = is5k ? 'rgba(254,240,138,0.6)' : 'rgba(224,242,254,0.75)';
+  g.fillRect(34, 8, 14, 112);
+  // 초상 타원
+  g.fillStyle = is5k ? '#f9d2a2' : '#dbeafe';
+  g.beginPath(); g.ellipse(172, 64, 34, 42, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = is5k ? '#b45309' : '#1d4ed8'; g.lineWidth = 2; g.stroke();
+  // 초상 실루엣
+  g.fillStyle = is5k ? '#9a4a1a' : '#1e40af';
+  g.beginPath(); g.arc(172, 54, 12, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(172, 92, 22, Math.PI, 0); g.fill();
+  // 글자
+  g.fillStyle = is5k ? '#7c2d12' : '#1e3a8a';
+  g.font = 'bold 24px Arial'; g.fillText(String(val), 14, 34);
+  g.font = 'bold 15px "Malgun Gothic"'; g.fillText('한국은행', 76, 32);
+  g.font = 'bold 19px "Malgun Gothic"'; g.fillText(is5k ? '오천원' : '천원', 76, 56);
+  g.font = 'bold 24px Arial'; g.fillText(String(val), 184, 114);
+  // 도장
+  g.fillStyle = '#dc2626'; g.fillRect(98, 70, 18, 18);
+  texCache[key] = new THREE.CanvasTexture(c);
+  return texCache[key];
+}
+
+// 3D 실제 한국은행 동전 텍스처 (500/100/50/10원)
+function makeCoinTexture(val) {
+  const key = 'coin_' + val;
+  if (texCache[key]) return texCache[key];
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const g = c.getContext('2d');
+  const pal = {
+    500: ['#ffffff', '#cbd5e1', '#64748b', '#1e293b'],
+    100: ['#ffffff', '#e2e8f0', '#64748b', '#1e293b'],
+    50:  ['#fefce8', '#e9d999', '#8c7330', '#544214'],
+    10:  ['#ffedd5', '#e39252', '#7c3812', '#431407']
+  }[val];
+  const gr = g.createRadialGradient(42, 38, 8, 64, 64, 62);
+  gr.addColorStop(0, pal[0]); gr.addColorStop(0.6, pal[1]); gr.addColorStop(1, pal[2]);
+  g.fillStyle = gr; g.beginPath(); g.arc(64, 64, 62, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = pal[2]; g.lineWidth = 5; g.stroke();
+  g.fillStyle = pal[3];
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = 'bold 42px Arial'; g.fillText(String(val), 64, 66);
+  g.font = 'bold 14px "Malgun Gothic"'; g.fillText('한국은행', 64, 102);
+  texCache[key] = new THREE.CanvasTexture(c);
+  return texCache[key];
+}
+
+// 3D POS 모니터 실시간 텍스처!
+let posScreenCanvas, posScreenCtx, posScreenTex;
+function update3DPosScreen(total) {
+  if (!posScreenCtx) return;
+  const g = posScreenCtx;
+  g.fillStyle = '#020617'; g.fillRect(0, 0, 256, 160);
+  g.fillStyle = '#0284c7'; g.fillRect(0, 0, 256, 30);
+  g.fillStyle = '#fff'; g.font = 'bold 16px "Malgun Gothic"'; g.textAlign = 'left';
+  g.fillText('SIWOO POS 3D', 10, 21);
+  g.fillStyle = '#94a3b8'; g.font = 'bold 16px "Malgun Gothic"';
+  g.fillText('합계 금액', 12, 64);
+  g.fillStyle = '#4ade80'; g.font = 'bold 42px Arial'; g.textAlign = 'right';
+  g.fillText(total.toLocaleString() + '원', 242, 124);
+  posScreenTex.needsUpdate = true;
+}
+
+// ==================== THREE.JS 실시간 3D 편의점 엔진 ====================
+let scene, camera, renderer, raycaster;
+let camTargetPos = new THREE.Vector3(0, 2.38, 2.95);
+let camTargetLook = new THREE.Vector3(0, 1.08, -0.75);
+let currentLook = new THREE.Vector3(0, 1.08, -0.75);
+
+let doorLeft = null, doorRight = null, doorOpenAmt = 0, doorTargetOpen = 0;
+let signMesh = null;
+let scannerGroup = null, scannerAnim = 0;
+let laserCone = null;
+let customerGroup = null, customerAnim = { state: 'idle', t: 0, targetZ: -0.92 };
+let itemMeshes = [], paidMeshes = [], tray3DMeshes = [], flying3D = [], particles3D = [];
+let decoCoffee = null, decoCat = null;
+let threeReady = false;
+
+function initThree() {
+  if (typeof THREE === 'undefined') return;
+  const wrap = document.getElementById('stage3dWrap');
+  const canvas = document.getElementById('threeCanvas');
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xbae6fd);
+  scene.fog = new THREE.Fog(0xdbeafe, 8, 22);
+
+  camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / wrap.clientHeight, 0.1, 40);
+  camera.position.copy(camTargetPos);
+  camera.lookAt(currentLook);
+
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight, false);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+
+  raycaster = new THREE.Raycaster();
+
+  // 리얼 편의점 3점 조명
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.85));
+  const dir = new THREE.DirectionalLight(0xfffbeb, 1.0);
+  dir.position.set(2.4, 5.5, 3.6);
+  dir.castShadow = true;
+  dir.shadow.mapSize.set(1024, 1024);
+  dir.shadow.camera.near = 0.5; dir.shadow.camera.far = 15;
+  scene.add(dir);
+  const counterLight = new THREE.PointLight(0xe0f2fe, 0.55, 8);
+  counterLight.position.set(0, 2.8, 0.6);
+  scene.add(counterLight);
+
+  // 바닥 (편의점 타일 텍스처)
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(14, 14),
+    new THREE.MeshStandardMaterial({ map: makeTileTexture(), roughness: 0.45, metalness: 0.05 })
+  );
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
+  scene.add(floor);
+
+  // 좌우·뒷벽 (자동문 개구부 좌우 벽 분리해서 바깥 풍경 보이게!)
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
+  const wallL = new THREE.Mesh(new THREE.BoxGeometry(4.4, 4.6, 0.25), wallMat);
+  wallL.position.set(-3.2, 2.3, -3.55); scene.add(wallL);
+  const wallR = new THREE.Mesh(new THREE.BoxGeometry(4.4, 4.6, 0.25), wallMat);
+  wallR.position.set(3.2, 2.3, -3.55); scene.add(wallR);
+  const wallTop = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.9, 0.25), wallMat);
+  wallTop.position.set(0, 3.65, -3.55); scene.add(wallTop);
+
+  // 바깥 거리 배경 (자동문 너머 하늘+나무!)
+  const outsideBg = new THREE.Mesh(
+    new THREE.PlaneGeometry(6, 4.5),
+    new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
+  );
+  outsideBg.position.set(0, 2.1, -5.2); scene.add(outsideBg);
+  const outsideRoad = new THREE.Mesh(
+    new THREE.PlaneGeometry(6, 2.5),
+    new THREE.MeshStandardMaterial({ color: 0x94a3b8 })
+  );
+  outsideRoad.rotation.x = -Math.PI / 2; outsideRoad.position.set(0, 0.01, -4.4);
+  scene.add(outsideRoad);
+
+  // 실제 좌우로 열리는 3D 유리 자동문!
+  const doorFrameTop = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.14, 0.3), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+  doorFrameTop.position.set(0, 2.68, -3.52); scene.add(doorFrameTop);
+
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.42, roughness: 0.08, metalness: 0.2 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.4 });
+  function makeSlidingDoor() {
+    const dg = new THREE.Group();
+    const gl = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.55, 0.05), glassMat);
+    gl.position.y = 1.28;
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.12, 0.07), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
+    bar.position.y = 1.15;
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.56, 0.07), frameMat);
+    edge.position.set(0.46, 1.28, 0);
+    dg.add(gl, bar, edge);
+    return dg;
+  }
+  doorLeft = makeSlidingDoor(); doorLeft.position.set(-0.48, 0, -3.52); scene.add(doorLeft);
+  doorRight = makeSlidingDoor(); doorRight.rotation.y = Math.PI; doorRight.position.set(0.48, 0, -3.52); scene.add(doorRight);
+
+  // 뒷벽 상단 3D 네온 간판 (SIWOO 24시 편의점)
+  signMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(3.2, 0.72, 0.14),
+    new THREE.MeshStandardMaterial({ map: makeSignTexture(false), emissive: 0x0284c7, emissiveIntensity: 0.22 })
+  );
+  signMesh.position.set(0, 3.22, -3.38);
+  scene.add(signMesh);
+
+  // 왼쪽 3D 음료 냉장고 (LED 내부 조명 + 다양한 음료)
+  const fridge = new THREE.Group();
+  const fBody = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.6, 0.65), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.3 }));
+  fBody.position.y = 1.3; fridge.add(fBody);
+  const fIn = new THREE.Mesh(new THREE.BoxGeometry(1.66, 2.15, 0.4), new THREE.MeshBasicMaterial({ color: 0xe0f2fe }));
+  fIn.position.set(0, 1.38, 0.15); fridge.add(fIn);
+  const drinkCols = [0xef4444, 0xf97316, 0x22c55e, 0x3b82f6, 0xfacc15, 0xa855f7, 0xec4899];
+  for (let row = 0; row < 3; row++) {
+    const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.04, 0.42), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+    shelf.position.set(0, 0.65 + row * 0.62, 0.18); fridge.add(shelf);
+    for (let col = 0; col < 5; col++) {
+      const can = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.085, 0.085, 0.3, 12),
+        new THREE.MeshStandardMaterial({ color: drinkCols[(row * 5 + col) % drinkCols.length], roughness: 0.25, metalness: 0.2 })
+      );
+      can.position.set(-0.6 + col * 0.3, 0.82 + row * 0.62, 0.2);
+      fridge.add(can);
+    }
+  }
+  const fGlass = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.18, 0.04), glassMat);
+  fGlass.position.set(0, 1.38, 0.34); fridge.add(fGlass);
+  fridge.position.set(-2.25, 0, -3.05); scene.add(fridge);
+
+  // 오른쪽 3D 과자·컵라면 진열대
+  const rack = new THREE.Group();
+  const rBody = new THREE.Mesh(new THREE.BoxGeometry(1.85, 2.35, 0.6), new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.6 }));
+  rBody.position.y = 1.18; rack.add(rBody);
+  const snackCols = [0xf59e0b, 0xec4899, 0x10b981, 0xef4444, 0x3b82f6];
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 4; col++) {
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 0.38, 0.2),
+        new THREE.MeshStandardMaterial({ color: snackCols[(row * 4 + col) % 5], roughness: 0.45 })
+      );
+      box.position.set(-0.56 + col * 0.37, 0.58 + row * 0.6, 0.26);
+      rack.add(box);
+    }
+  }
+  rack.position.set(2.25, 0, -3.05); scene.add(rack);
+
+  // ==================== 3D 원목 계산대 카운터 ====================
+  const counterBase = new THREE.Mesh(
+    new THREE.BoxGeometry(4.9, 1.02, 1.48),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55 })
+  );
+  counterBase.position.set(0, 0.51, 0.35); counterBase.receiveShadow = true;
+  scene.add(counterBase);
+
+  const counterTop = new THREE.Mesh(
+    new THREE.BoxGeometry(5.1, 0.12, 1.62),
+    new THREE.MeshStandardMaterial({ map: makeWoodTexture(), roughness: 0.38 })
+  );
+  counterTop.position.set(0, 1.06, 0.35); counterTop.receiveShadow = true; counterTop.castShadow = true;
+  scene.add(counterTop);
+
+  // 카운터 위 3D 거스름돈 파란 트레이 (입체 테두리 포함!)
+  const trayGroup = new THREE.Group();
+  const trayBase = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.035, 0.62), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.28 }));
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.3 });
+  const r1 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.055, 0.04), rimMat); r1.position.set(0, 0.02, 0.3);
+  const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.055, 0.04), rimMat); r2.position.set(0, 0.02, -0.3);
+  const r3 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.055, 0.62), rimMat); r3.position.set(-0.44, 0.02, 0);
+  const r4 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.055, 0.62), rimMat); r4.position.set(0.44, 0.02, 0);
+  trayGroup.add(trayBase, r1, r2, r3, r4);
+  trayGroup.position.set(1.06, 1.135, 0.56);
+  scene.add(trayGroup);
+
+  // 카운터 왼쪽 3D POS 모니터 (실제 합계 금액 실시간 표시!)
+  posScreenCanvas = document.createElement('canvas'); posScreenCanvas.width = 256; posScreenCanvas.height = 160;
+  posScreenCtx = posScreenCanvas.getContext('2d');
+  posScreenTex = new THREE.CanvasTexture(posScreenCanvas);
+  update3DPosScreen(0);
+
+  const posGroup = new THREE.Group();
+  const posNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 0.24, 12), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+  posNeck.position.y = 0.12;
+  const posBody = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.48, 0.14), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 }));
+  posBody.position.y = 0.38; posBody.castShadow = true;
+  const posDisp = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.37), new THREE.MeshBasicMaterial({ map: posScreenTex }));
+  posDisp.position.set(0, 0.38, 0.075);
+  posGroup.add(posNeck, posBody, posDisp);
+  posGroup.position.set(-1.38, 1.12, 0.5);
+  posGroup.rotation.y = 0.42;
+  scene.add(posGroup);
+
+  // 카운터 옆 3D 핸드 바코드 스캐너! (물건 찍을 때 휙 기울어지며 빨간 레이저 발사!)
+  scannerGroup = new THREE.Group();
+  const scHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.26, 10), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 }));
+  scHandle.position.y = 0.13; scHandle.rotation.z = -0.25;
+  const scHead = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.11, 0.12), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 }));
+  scHead.position.set(0.06, 0.27, 0);
+  const scLens = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.08, 0.09), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+  scLens.position.set(0.17, 0.27, 0);
+  // 붉은 3D 레이저 원뿔 빔!
+  laserCone = new THREE.Mesh(
+    new THREE.ConeGeometry(0.22, 0.85, 16, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xff2222, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
+  );
+  laserCone.rotation.z = Math.PI / 2;
+  laserCone.position.set(0.58, 0.27, 0);
+  laserCone.visible = false;
+  scannerGroup.add(scHandle, scHead, scLens, laserCone);
+  scannerGroup.position.set(-0.92, 1.12, 0.62);
+  scene.add(scannerGroup);
+
+  // 업그레이드 3D 오브젝트
+  decoCoffee = new THREE.Group();
+  const cmBody = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.62, 0.4), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.55, roughness: 0.28 }));
+  cmBody.position.y = 0.31;
+  const cmRed = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.42), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+  cmRed.position.y = 0.52;
+  const cmCup = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.055, 0.16, 12), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+  cmCup.position.set(0, 0.1, 0.15);
+  decoCoffee.add(cmBody, cmRed, cmCup);
+  decoCoffee.position.set(-1.98, 1.12, 0.0); decoCoffee.visible = false;
+  scene.add(decoCoffee);
+
+  decoCat = new THREE.Group();
+  const catBody = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.45, roughness: 0.22 }));
+  catBody.position.y = 0.17;
+  const catHead = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfde047, metalness: 0.4, roughness: 0.22 }));
+  catHead.position.y = 0.38;
+  const catPaw = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.1, 6, 8), new THREE.MeshStandardMaterial({ color: 0xfde047 }));
+  catPaw.position.set(0.14, 0.3, 0.08);
+  decoCat.add(catBody, catHead, catPaw);
+  decoCat.userData.paw = catPaw;
+  decoCat.position.set(1.72, 1.12, 0.05); decoCat.visible = false;
+  scene.add(decoCat);
+
+  // 3D 물건 직접 터치 -> 바코드 스캔!
+  canvas.addEventListener('pointerdown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mouse = new THREE.Vector2(
+      ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      -((e.clientY - rect.top) / rect.height) * 2 + 1
+    );
+    raycaster.setFromCamera(mouse, camera);
+    const hits = raycaster.intersectObjects(itemMeshes, true);
+    if (hits.length > 0) {
+      let obj = hits[0].object;
+      while (obj && obj.userData.itemIdx === undefined) obj = obj.parent;
+      if (obj && obj.userData.itemIdx !== undefined) scanItem(obj.userData.itemIdx);
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (!renderer) return;
+    camera.aspect = wrap.clientWidth / wrap.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(wrap.clientWidth, wrap.clientHeight, false);
+  });
+
+  threeReady = true;
+  animateThree();
+}
+
+// 풀바디 3D 입체 손님 캐릭터 (얼굴 표정 전환 + 팔·다리 걸음걸이!)
+function buildCustomerMesh(c) {
+  const g = new THREE.Group();
+  const skinMat = new THREE.MeshStandardMaterial({ color: c.skin, roughness: 0.42 });
+  const shirtMat = new THREE.MeshStandardMaterial({ color: c.shirt, roughness: 0.5 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: c.pants, roughness: 0.65 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: c.hair, roughness: 0.6 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 });
+
+  // 두 다리 (걸을 때 앞뒤로 흔들림!)
+  const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.42, 8, 12), pantsMat);
+  legL.position.set(-0.15, 0.32, 0); legL.castShadow = true;
+  const legR = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.42, 8, 12), pantsMat);
+  legR.position.set(0.15, 0.32, 0); legR.castShadow = true;
+  g.add(legL, legR);
+
+  // 몸통 + 옷깃
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.4, 0.78, 22), shirtMat);
+  torso.position.y = 0.98; torso.castShadow = true;
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.045, 8, 18), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+  collar.rotation.x = Math.PI / 2; collar.position.y = 1.36;
+  g.add(torso, collar);
+
+  // 입체 머리
+  const headGroup = new THREE.Group();
+  headGroup.position.y = 1.72;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.37, 26, 26), skinMat);
+  head.castShadow = true; headGroup.add(head);
+  // 귀
+  [-0.36, 0.36].forEach(x => {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), skinMat);
+    ear.position.set(x, -0.02, 0); headGroup.add(ear);
+  });
+
+  // 눈 + 광택 + 볼터치 + 코 + 미소
+  [-0.125, 0.125].forEach(x => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 14), darkMat);
+    eye.position.set(x, 0.03, 0.33); headGroup.add(eye);
+    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    glint.position.set(x - 0.016, 0.05, 0.372); headGroup.add(glint);
+    const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.48 }));
+    cheek.scale.set(1.25, 0.7, 0.35); cheek.position.set(x * 1.65, -0.075, 0.315);
+    headGroup.add(cheek);
+  });
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.034, 10, 10), new THREE.MeshStandardMaterial({ color: 0xe3a078 }));
+  nose.position.set(0, -0.03, 0.37); headGroup.add(nose);
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.02, 8, 16, Math.PI), new THREE.MeshStandardMaterial({ color: 0x991b1b }));
+  mouth.rotation.z = Math.PI; mouth.position.set(0, -0.1, 0.335); headGroup.add(mouth);
+
+  // 헤어 & 액세서리
+  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.385, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.54), hairMat);
+  hairCap.position.y = 0.02; headGroup.add(hairCap);
+  if (c.style === 'boy') {
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.395, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.45), new THREE.MeshStandardMaterial({ color: c.cap, roughness: 0.38 }));
+    cap.position.y = 0.06;
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.04, 22, 1, false, -0.9, 1.8), new THREE.MeshStandardMaterial({ color: 0xb91c1c }));
+    brim.position.set(0, 0.14, 0.17);
+    headGroup.add(cap, brim);
+  } else if (c.style === 'girl') {
+    [-0.37, 0.37].forEach(x => {
+      const bun = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 14), hairMat); bun.position.set(x, 0.08, -0.04);
+      const rib = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), new THREE.MeshStandardMaterial({ color: c.ribbon })); rib.position.set(x * 0.85, 0.17, 0.06);
+      headGroup.add(bun, rib);
+    });
+  } else if (c.style === 'glasses') {
+    [-0.125, 0.125].forEach(x => {
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.016, 8, 18), darkMat);
+      rim.position.set(x, 0.03, 0.36); headGroup.add(rim);
+    });
+  } else if (c.style === 'grandma') {
+    const topBun = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 14), hairMat);
+    topBun.position.set(0, 0.43, -0.04); headGroup.add(topBun);
+  }
+  g.add(headGroup);
+
+  // 팔 + 입체 손
+  const armL = new THREE.Group(); armL.position.set(-0.42, 1.26, 0);
+  const aL = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.36, 8, 12), shirtMat); aL.position.y = -0.17;
+  const hL = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 12), skinMat); hL.position.y = -0.39;
+  armL.add(aL, hL); g.add(armL);
+
+  const armR = new THREE.Group(); armR.position.set(0.42, 1.26, 0);
+  const aR = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.36, 8, 12), shirtMat); aR.position.y = -0.17;
+  const hR = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 12), skinMat); hR.position.y = -0.39;
+  armR.add(aR, hR); g.add(armR);
+
+  g.userData = { head: headGroup, armL, armR, legL, legR };
+  return g;
+}
+
+// 3D 고퀄리티 물건 모델 + 실제 바코드 텍스처!
+function buildItemMesh(item, idx) {
+  const g = new THREE.Group();
+  g.userData.itemIdx = idx;
+
+  if (item.type === 'donut') {
+    const base = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.08, 16, 26), new THREE.MeshStandardMaterial({ color: 0xd99b52, roughness: 0.55 }));
+    base.rotation.x = Math.PI / 2; base.position.y = 0.085;
+    const icing = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.066, 14, 26), new THREE.MeshStandardMaterial({ color: item.color, roughness: 0.25 }));
+    icing.rotation.x = Math.PI / 2; icing.position.y = 0.115;
+    g.add(base, icing);
+    // 스프링클 토핑
+    [0xfde047, 0x38bdf8, 0xffffff, 0x4ade80].forEach((sc, k) => {
+      const sp = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.04, 4, 6), new THREE.MeshBasicMaterial({ color: sc }));
+      const ang = k * 1.55;
+      sp.position.set(Math.cos(ang) * 0.17, 0.175, Math.sin(ang) * 0.17);
+      sp.rotation.set(0.4, ang, 1.2); g.add(sp);
+    });
+  } else if (item.type === 'onigiri') {
+    const rice = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.13, 3), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 }));
+    rice.rotation.x = Math.PI / 2; rice.position.y = 0.17;
+    const nori = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.15, 0.145), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85 }));
+    nori.position.y = 0.085;
+    g.add(rice, nori);
+  } else if (item.type === 'milk' || item.type === 'juice') {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.36, 0.23), new THREE.MeshStandardMaterial({ color: item.color, roughness: 0.38 }));
+    box.position.y = 0.18;
+    const top = new THREE.Mesh(new THREE.ConeGeometry(0.162, 0.13, 4), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 }));
+    top.rotation.y = Math.PI / 4; top.position.y = 0.42;
+    g.add(box, top);
+  } else if (item.type === 'ice') {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.27, 14), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
+    cone.rotation.x = Math.PI; cone.position.y = 0.14;
+    const sc1 = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.25 }));
+    sc1.position.y = 0.29;
+    const sc2 = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 14), new THREE.MeshStandardMaterial({ color: 0xfef9c3, roughness: 0.25 }));
+    sc2.position.y = 0.41;
+    g.add(cone, sc1, sc2);
+  } else {
+    const pack = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.32, 0.13), new THREE.MeshStandardMaterial({ color: item.color, roughness: 0.38 }));
+    pack.position.y = 0.16; g.add(pack);
+  }
+
+  // 실제 바코드 스티커 텍스처 부착!
+  const bcode = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.08), new THREE.MeshBasicMaterial({ map: makeBarcodeTexture() }));
+  bcode.position.set(0, 0.15, 0.135);
+  g.add(bcode);
+
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return g;
+}
+
+// 3D 실제 한국은행 지폐/동전 메쉬 (텍스처 적용!)
+function build3DMoneyMesh(val) {
+  if (val >= 1000) {
+    const tex = makeBillTexture(val);
+    const sideMat = new THREE.MeshStandardMaterial({ color: val === 5000 ? 0xd97706 : 0x3b82f6 });
+    const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 });
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.014, 0.23), [sideMat, sideMat, faceMat, faceMat, sideMat, sideMat]);
+    m.castShadow = true;
+    return m;
+  }
+  const rMap = { 500: 0.12, 100: 0.105, 50: 0.092, 10: 0.082 };
+  const cMap = { 500: 0x94a3b8, 100: 0x94a3b8, 50: 0xa58e49, 10: 0x9a4b1a };
+  const tex = makeCoinTexture(val);
+  const edgeMat = new THREE.MeshStandardMaterial({ color: cMap[val], metalness: 0.7, roughness: 0.25 });
+  const faceMat = new THREE.MeshStandardMaterial({ map: tex, metalness: 0.55, roughness: 0.22 });
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rMap[val], rMap[val], 0.024, 24), [edgeMat, faceMat, faceMat]);
+  m.castShadow = true;
+  return m;
+}
+
+function clearGroupList(arr) { arr.forEach(m => scene && scene.remove(m)); arr.length = 0; }
+
+function spawn3DCustomerAndItems() {
+  if (!threeReady) return;
+  if (customerGroup) scene.remove(customerGroup);
+  clearGroupList(itemMeshes);
+  clearGroupList(paidMeshes);
+  clearGroupList(tray3DMeshes);
+
+  customerGroup = buildCustomerMesh(curQ.avatar);
+  customerGroup.position.set(0, 0, -3.9); // 유리 자동문 바깥에서 걸어 들어옴!
+  scene.add(customerGroup);
+  customerAnim = { state: 'walkIn', t: 0, targetZ: -0.92 };
+  doorTargetOpen = 1; // 자동문 스르륵 열림!
+
+  // 카메라 기본 위치
+  camTargetPos.set(0, 2.38, 2.95);
+  camTargetLook.set(0, 1.08, -0.75);
+
+  const n = curQ.items.length;
+  curQ.items.forEach((it, i) => {
+    const m = buildItemMesh(it, i);
+    const x = n === 1 ? -0.12 : (i === 0 ? -0.42 : 0.2);
+    m.position.set(x, 1.12, 0.46);
+    m.userData.baseY = 1.12;
+    scene.add(m);
+    itemMeshes.push(m);
+  });
+}
+
+function spawn3DPaidMoney() {
+  if (!threeReady) return;
+  clearGroupList(paidMeshes);
+  const list = breakdownPaid(curQ.paid);
+  list.forEach((v, i) => {
+    const m = build3DMoneyMesh(v);
+    m.position.set(0.42 + (i % 2) * 0.12, 1.135 + i * 0.022, 0.16);
+    m.rotation.y = (i - 0.5) * 0.16;
+    scene.add(m);
+    paidMeshes.push(m);
+  });
+  if (customerGroup) customerAnim = { state: 'givePaid', t: 0, targetZ: -0.92 };
+  // 카메라 살짝 카운터 거스름돈 쪽으로 포커스!
+  camTargetPos.set(0.18, 2.32, 2.75);
+  camTargetLook.set(0.12, 1.05, -0.55);
+}
+
+function add3DMoneyToTray(val) {
+  if (!threeReady) return;
+  const m = build3DMoneyMesh(val);
+  const idx = tray3DMeshes.length;
+  const col = idx % 3, row = Math.floor(idx / 3);
+  const target = new THREE.Vector3(0.84 + col * 0.21, 1.175 + row * 0.025, 0.48 + (row % 2) * 0.16);
+  // 아래 돈통 쪽에서 포물선으로 날아올라 카운터 3D 트레이에 착!
+  m.position.set(0.6, 0.75, 1.55);
+  m.rotation.y = (idx * 0.25) % 0.8;
+  scene.add(m);
+  tray3DMeshes.push(m);
+  flying3D.push({ mesh: m, start: m.position.clone(), end: target, t: 0, keepAfter: true, arc: 0.42 });
+}
+
+function sync3DTrayMoney() {
+  if (!threeReady) return;
+  clearGroupList(tray3DMeshes);
+  tray.forEach((v, i) => {
+    const m = build3DMoneyMesh(v);
+    const col = i % 3, row = Math.floor(i / 3);
+    m.position.set(0.84 + col * 0.21, 1.175 + row * 0.025, 0.48 + (row % 2) * 0.16);
+    m.rotation.y = (i * 0.25) % 0.8;
+    scene.add(m);
+    tray3DMeshes.push(m);
+  });
+}
+
+function launch3DMoneyToCustomer() {
+  if (!threeReady) return;
+  tray3DMeshes.forEach((m, idx) => {
+    flying3D.push({
+      mesh: m,
+      start: m.position.clone(),
+      end: new THREE.Vector3(0, 1.38, -0.62),
+      t: -idx * 0.08,
+      keepAfter: false,
+      arc: 0.48
+    });
+  });
+  tray3DMeshes = [];
+
+  for (let i = 0; i < 16; i++) {
+    const p = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.058),
+      new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xfde047 : 0x38bdf8 })
+    );
+    p.position.set(0, 1.7, -0.8);
+    scene.add(p);
+    particles3D.push({ mesh: p, vx: (Math.random() - 0.5) * 0.065, vy: 0.045 + Math.random() * 0.055, vz: (Math.random() - 0.5) * 0.05, life: 1.0 });
+  }
+}
+
+function animateThree() {
+  requestAnimationFrame(animateThree);
+  const now = performance.now() * 0.001;
+
+  // 부드러운 카메라 워크
+  camera.position.lerp(camTargetPos, 0.06);
+  currentLook.lerp(camTargetLook, 0.06);
+  camera.lookAt(currentLook);
+
+  // 3D 유리 자동문 좌우 개폐!
+  doorOpenAmt += (doorTargetOpen - doorOpenAmt) * 0.09;
+  if (doorLeft && doorRight) {
+    doorLeft.position.x = -0.48 - doorOpenAmt * 0.85;
+    doorRight.position.x = 0.48 + doorOpenAmt * 0.85;
+  }
+
+  // 3D 손님 애니메이션
+  if (customerGroup) {
+    customerAnim.t += 0.025;
+    const { armL, armR, legL, legR, head } = customerGroup.userData;
+
+    if (customerAnim.state === 'walkIn') {
+      customerGroup.position.z += (customerAnim.targetZ - customerGroup.position.z) * 0.09;
+      const w = Math.sin(now * 14);
+      customerGroup.position.y = Math.abs(w) * 0.06;
+      armL.rotation.x = w * 0.5; armR.rotation.x = -w * 0.5;
+      legL.rotation.x = -w * 0.45; legR.rotation.x = w * 0.45;
+      if (customerGroup.position.z > -2.3) doorTargetOpen = 0; // 들어오면 자동문 닫힘!
+      if (Math.abs(customerGroup.position.z - customerAnim.targetZ) < 0.03) {
+        customerGroup.position.z = customerAnim.targetZ; customerGroup.position.y = 0;
+        armL.rotation.x = armR.rotation.x = legL.rotation.x = legR.rotation.x = 0;
+        customerAnim.state = 'idle';
+      }
+    } else if (customerAnim.state === 'idle') {
+      customerGroup.position.y = Math.sin(now * 2.6) * 0.02;
+      head.rotation.y = Math.sin(now * 1.4) * 0.09;
+      armL.rotation.x *= 0.85; armR.rotation.x *= 0.85;
+      armL.rotation.z *= 0.85; armR.rotation.z *= 0.85;
+    } else if (customerAnim.state === 'givePaid') {
+      armR.rotation.x = -0.98;
+      if (customerAnim.t > 0.7) customerAnim.state = 'idle';
+    } else if (customerAnim.state === 'happy') {
+      customerGroup.position.y = Math.abs(Math.sin(now * 11)) * 0.22;
+      armL.rotation.x = -2.45; armL.rotation.z = 0.36;
+      armR.rotation.x = -2.45; armR.rotation.z = -0.36;
+      head.rotation.y = Math.sin(now * 8) * 0.18;
+    } else if (customerAnim.state === 'confused') {
+      head.rotation.y = Math.sin(now * 18) * 0.34;
+      if (customerAnim.t > 0.9) { head.rotation.y = 0; customerAnim.state = 'idle'; }
+    }
+  }
+
+  // 3D 물건 회전 강조
+  itemMeshes.forEach((m, i) => {
+    const done = curQ && scannedCounts[i] >= curQ.items[i].qty;
+    if (!done) {
+      m.rotation.y = now * 1.15 + i;
+      m.position.y = m.userData.baseY + Math.sin(now * 4 + i) * 0.026;
+    } else {
+      m.position.y = m.userData.baseY;
+    }
+  });
+
+  // 3D 핸드 바코드 스캐너 기울기 + 빨간 레이저 원뿔 빔!
+  if (scannerAnim > 0 && scannerGroup) {
+    scannerAnim -= 0.04;
+    scannerGroup.position.y = 1.24;
+    scannerGroup.rotation.z = -0.22;
+    laserCone.visible = true;
+    if (scannerAnim <= 0) {
+      scannerGroup.position.y = 1.12;
+      scannerGroup.rotation.z = 0;
+      laserCone.visible = false;
+    }
+  }
+
+  // 날아가는 3D 한국 지폐/동전
+  for (let i = flying3D.length - 1; i >= 0; i--) {
+    const f = flying3D[i];
+    f.t += 0.065;
+    if (f.t < 0) continue;
+    const p = Math.min(1, f.t);
+    f.mesh.position.lerpVectors(f.start, f.end, p);
+    f.mesh.position.y += Math.sin(p * Math.PI) * f.arc;
+    f.mesh.rotation.y += 0.2;
+    if (p >= 1) {
+      f.mesh.position.copy(f.end);
+      if (!f.keepAfter) scene.remove(f.mesh);
+      flying3D.splice(i, 1);
+    }
+  }
+
+  // 3D 별 파티클
+  for (let i = particles3D.length - 1; i >= 0; i--) {
+    const pt = particles3D[i];
+    pt.mesh.position.x += pt.vx; pt.mesh.position.y += pt.vy; pt.mesh.position.z += pt.vz;
+    pt.vy -= 0.0026; pt.mesh.rotation.x += 0.16; pt.life -= 0.024;
+    pt.mesh.scale.setScalar(Math.max(0.01, pt.life));
+    if (pt.life <= 0) { scene.remove(pt.mesh); particles3D.splice(i, 1); }
+  }
+
+  if (decoCat && decoCat.visible && decoCat.userData.paw) {
+    decoCat.userData.paw.rotation.x = Math.sin(now * 5) * 0.45;
+  }
+
+  renderer.render(scene, camera);
+}
+
+// ==================== UI & 게임 로직 ====================
+function miniMoneySVG(val) {
+  if (val === 5000) return `<svg width="46" height="22" viewBox="0 0 110 52"><rect width="110" height="52" rx="4" fill="#f5be80" stroke="#9a4a1a" stroke-width="2.5"/><text x="10" y="34" font-size="18" font-weight="900" fill="#7c2d12" font-family="Arial">5000</text></svg>`;
+  if (val === 1000) return `<svg width="46" height="22" viewBox="0 0 110 52"><rect width="110" height="52" rx="4" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2.5"/><text x="10" y="34" font-size="18" font-weight="900" fill="#1e3a8a" font-family="Arial">1000</text></svg>`;
+  const st = { 500:{bg:'#d4d8e0',s:'#475569',f:'#0f172a',sz:26}, 100:{bg:'#e2e8f0',s:'#64748b',f:'#1e293b',sz:24}, 50:{bg:'#e9d999',s:'#8c7330',f:'#544214',sz:22}, 10:{bg:'#e39252',s:'#7c3812',f:'#431407',sz:20} }[val];
+  return `<svg width="${st.sz}" height="${st.sz}" viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="${st.bg}" stroke="${st.s}" stroke-width="3"/><text x="30" y="37" text-anchor="middle" font-size="20" font-weight="900" fill="${st.f}" font-family="Arial">${val}</text></svg>`;
+}
+function breakdownPaid(amount) {
+  const res = []; let rem = amount;
+  for (const d of [5000, 1000, 500, 100]) while (rem >= d) { res.push(d); rem -= d; }
+  return res;
+}
+function animateFlyingMoney(val, fromEl, toEl) {
+  if (!fromEl || !toEl) return;
+  const fr = fromEl.getBoundingClientRect(), tr = toEl.getBoundingClientRect();
+  const fly = document.createElement('div');
+  fly.className = 'flying-money'; fly.innerHTML = miniMoneySVG(val);
+  const sx = fr.left + fr.width / 2 - 20, sy = fr.top + fr.height / 2 - 12;
+  const dx = (tr.left + tr.width / 2 - 20) - sx, dy = (tr.top + tr.height / 2 - 12) - sy;
+  fly.style.left = sx + 'px'; fly.style.top = sy + 'px'; fly.style.transform = 'translate(0,0) scale(1.2)';
+  document.body.appendChild(fly);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    fly.style.transform = `translate(${dx}px, ${dy}px) scale(0.95) rotate(${val >= 1000 ? 6 : 180}deg)`;
+  }));
+  setTimeout(() => fly.remove(), 350);
+}
+
 function getItemPool() {
   const list = [...ITEMS_BASE];
-  if (state.owned.includes('ice')) list.push({ icon: '🍦', name: '소프트콘' }, { icon: '🍧', name: '딸기빙수' });
-  if (state.owned.includes('coffee')) list.push({ icon: '☕', name: '아이스커피' });
+  if (state.owned.includes('ice')) list.push({ type: 'ice', icon: '🍦', name: '소프트콘', color: 0xfef08a });
   return list;
 }
 function getRankName() {
@@ -1142,139 +1572,79 @@ function renderStoreUpgrades() {
   document.getElementById('storeName').className = isGold ? 'store-name gold' : 'store-name';
   document.getElementById('rankTag').textContent = getRankName();
   document.getElementById('wagePill').textContent = `💰 ${fmt(state.wage)}`;
-
-  const chips = ['<span class="deco-chip">🧃 음료 냉장고</span>'];
-  if (state.owned.includes('coffee')) chips.push('<span class="deco-chip">☕ 커피머신</span>');
-  if (state.owned.includes('ice'))    chips.push('<span class="deco-chip">🍦 아이스크림</span>');
-  if (state.owned.includes('cat'))    chips.push('<span class="deco-chip">🐱 복고양이</span>');
-  if (state.owned.includes('gold'))   chips.push('<span class="deco-chip">👑 황금간판</span>');
-  document.getElementById('decoBar').innerHTML = chips.join('');
+  if (decoCoffee) decoCoffee.visible = state.owned.includes('coffee');
+  if (decoCat) decoCat.visible = state.owned.includes('cat');
+  if (signMesh) {
+    signMesh.material.map = makeSignTexture(isGold);
+    signMesh.material.emissive.setHex(isGold ? 0xd97706 : 0x0284c7);
+    signMesh.material.needsUpdate = true;
+  }
 }
 
 function generateCustomer() {
-  const pool = getItemPool();
-  const avatar = pick(CUSTOMERS_3D);
-  const greeting = pick(GREETINGS);
-
+  const pool = getItemPool(), avatar = pick(CUSTOMERS_3D), greeting = pick(GREETINGS);
   if (level === 1) {
-    const item = pick(pool);
-    const paid = Math.random() < 0.35 ? 500 : 1000;
+    const item = pick(pool), paid = Math.random() < 0.35 ? 500 : 1000;
     const price = paid === 500 ? randInt(3, 8) * 50 : randInt(4, 18) * 50;
-    return {
-      avatar, greeting,
-      items: [{ ...item, price, qty: 1 }],
-      total: price, paid, change: paid - price,
-      hintText: `${paid}원에서 ${price}원을 빼 보세요!`
-    };
+    return { avatar, greeting, items: [{ ...item, price, qty: 1 }], total: price, paid, change: paid - price, hintText: `${paid}원에서 ${price}원을 빼 보세요!` };
   }
   if (level === 2) {
     const r = Math.random();
     if (r < 0.35) {
-      const item = pick(pool);
-      const paid = pick([300, 400, 500, 600, 700, 800]);
-      const price = randInt(3, 9) * 10;
-      return {
-        avatar, greeting,
-        items: [{ icon: item.icon, name: '미니 ' + item.name, price, qty: 1 }],
-        total: price, paid, change: paid - price,
-        hintText: `3자리 - 2자리! 오른쪽 끝(일의 자리)을 맞춰 빼세요!`
-      };
+      const item = pick(pool), paid = pick([300, 400, 500, 600, 700, 800]), price = randInt(3, 9) * 10;
+      return { avatar, greeting, items: [{ ...item, name: '미니 ' + item.name, price, qty: 1 }], total: price, paid, change: paid - price, hintText: `3자리 - 2자리! 오른쪽 끝(일의 자리)을 맞춰 빼세요!` };
     } else if (r < 0.72) {
-      const item = pick(pool);
-      const paid = Math.random() < 0.4 ? 500 : 1000;
+      const item = pick(pool), paid = Math.random() < 0.4 ? 500 : 1000;
       let price = paid === 500 ? randInt(12, 46) * 10 : randInt(21, 93) * 10;
       if (price % 100 === 0) price += 30;
-      return {
-        avatar, greeting,
-        items: [{ ...item, price, qty: 1 }],
-        total: price, paid, change: paid - price,
-        hintText: `0이 있는 받아내림! 앞자리에서 10을 빌려오세요!`
-      };
+      return { avatar, greeting, items: [{ ...item, price, qty: 1 }], total: price, paid, change: paid - price, hintText: `0이 있는 받아내림! 앞자리에서 10을 빌려오세요!` };
     } else {
-      const it1 = pick(pool);
-      let it2 = pick(pool);
+      const it1 = pick(pool); let it2 = pick(pool);
       while (it2.name === it1.name) it2 = pick(pool);
-      const p1 = randInt(14, 48) * 10;
-      const p2 = randInt(12, 38) * 10;
-      const total = p1 + p2;
-      return {
-        avatar, greeting,
-        items: [{ ...it1, price: p1, qty: 1 }, { ...it2, price: p2, qty: 1 }],
-        total, paid: 1000, change: 1000 - total,
-        hintText: `합계 ${total}원! 1000 - ${total}을 세로셈으로 빼 보세요!`
-      };
+      const p1 = randInt(14, 48) * 10, p2 = randInt(12, 38) * 10, total = p1 + p2;
+      return { avatar, greeting, items: [{ ...it1, price: p1, qty: 1 }, { ...it2, price: p2, qty: 1 }], total, paid: 1000, change: 1000 - total, hintText: `합계 ${total}원! 1000 - ${total}을 세로셈으로 빼 보세요!` };
     }
   }
-  const item = pick(pool);
-  const qty = randInt(2, 4);
-  const unit = randInt(3, 9) * 100 + (Math.random() < 0.5 ? 50 : 0);
-  const total = unit * qty;
-  const paid = total < 2000 ? 2000 : 5000;
-  return {
-    avatar, greeting,
-    items: [{ ...item, price: unit, qty }],
-    total, paid, change: paid - total,
-    hintText: `${unit} × ${qty} = ${total}원! 이제 ${paid} - ${total}을 계산하세요!`
-  };
+  const item = pick(pool), qty = randInt(2, 4), unit = randInt(3, 9) * 100 + (Math.random() < 0.5 ? 50 : 0);
+  const total = unit * qty, paid = total < 2000 ? 2000 : 5000;
+  return { avatar, greeting, items: [{ ...item, price: unit, qty }], total, paid, change: paid - total, hintText: `${unit} × ${qty} = ${total}원! 이제 ${paid} - ${total}!` };
 }
 
 function loadNextCustomer(playDoorSfx = true) {
-  locked = false;
-  hadWrong = false;
-  drawerOpen = false;
-  tray = [];
+  locked = false; hadWrong = false; readyToOpenDrawer = false; drawerOpen = false; tray = [];
   curQ = generateCustomer();
   scannedCounts = curQ.items.map(() => 0);
-
   if (playDoorSfx) sfxDoor();
 
   document.getElementById('dayText').textContent = `DAY ${state.day} · 손님 ${customerIdx}/${CUSTOMERS_PER_DAY}`;
-  document.getElementById('posClock').textContent = `DAY ${state.day}`;
   const cb = document.getElementById('comboBadge');
-  if (combo >= 2) { cb.textContent = `🔥 ${combo}연속!`; cb.classList.add('show'); }
-  else cb.classList.remove('show');
-
-  const av = document.getElementById('avatar');
-  av.innerHTML = renderCustomer3D(curQ.avatar, 'normal');
-  av.className = 'customer-3d'; void av.offsetWidth; av.classList.add('enter');
+  if (combo >= 2) { cb.textContent = `🔥 ${combo}연속!`; cb.classList.add('show'); } else cb.classList.remove('show');
 
   document.getElementById('speech').textContent = curQ.greeting;
-  document.getElementById('stepBanner').textContent = '1단계: 물건 바코드를 찍으세요!';
-  document.getElementById('paidZone').classList.remove('ready');
-  document.getElementById('paidVal').textContent = '스캔 대기';
-  document.getElementById('paidVisual').innerHTML = '';
+  document.getElementById('stepBanner').textContent = '1단계: 3D 물건을 눌러 바코드를 찍으세요!';
+  document.getElementById('hudPaid').classList.remove('show');
   document.getElementById('toast').className = 'toast';
   document.getElementById('hintDrawer').className = 'hint-drawer';
   document.getElementById('giveBtn').disabled = true;
 
-  setDrawerState(false);
-  renderItems();
+  setDrawerState('locked');
+  spawn3DCustomerAndItems();
+  renderScanHud();
   renderPOS();
   renderTray();
 }
 
-function renderItems() {
-  const zone = document.getElementById('itemsZone');
-  zone.innerHTML = curQ.items.map((it, i) => {
-    const cnt = scannedCounts[i];
-    const done = cnt >= it.qty;
-    const qtyTxt = it.qty > 1 ? ` × ${it.qty}개` : '';
-    const badgeTxt = done ? '스캔 완료 ✓' : (it.qty > 1 ? `바코드 (${cnt}/${it.qty})` : '바코드 찍기!');
-    const codeNum = `880${1000 + (it.price % 899)}${10 + i}`;
-    return `<div class="scan-item ${done ? 'scanned' : ''}" id="sitem-${i}" onclick="scanItem(${i})">
-      <span class="tag-scan">${badgeTxt}</span>
-      <div class="scan-item-top">
-        <span class="ic">${it.icon}</span>
-        <div class="meta">
-          <div class="nm">${it.name}${qtyTxt}</div>
-          <div class="pr">${fmt(it.price)}${it.qty > 1 ? '씩' : ''}</div>
-        </div>
-      </div>
-      <div class="barcode-strip" id="bstrip-${i}">
-        <div class="barcode-bars"></div>
-        <div class="barcode-num">${codeNum}</div>
-      </div>
-    </div>`;
+function renderScanHud() {
+  const bar = document.getElementById('scanHudBar');
+  bar.innerHTML = curQ.items.map((it, i) => {
+    const cnt = scannedCounts[i], done = cnt >= it.qty;
+    const tag = done ? '완료 ✓' : (it.qty > 1 ? `찍기 ${cnt}/${it.qty}` : '바코드 찍기!');
+    return `<button class="scan-pill ${done ? 'done' : ''}" onclick="scanItem(${i})">
+      <span>${it.icon} ${it.name}${it.qty > 1 ? '×' + it.qty : ''}</span>
+      <span style="color:#0284c7">${fmt(it.price)}</span>
+      <span class="bcode"></span>
+      <span class="tag">${tag}</span>
+    </button>`;
   }).join('');
 }
 
@@ -1284,121 +1654,129 @@ function scanItem(idx) {
   scannedCounts[idx]++;
   sfxScan();
 
-  const el = document.getElementById(`sitem-${idx}`);
-  const bstrip = document.getElementById(`bstrip-${idx}`);
-  if (el) {
-    const fl = document.createElement('div'); fl.className = 'laser-flash'; el.appendChild(fl);
-    const pop = document.createElement('div'); pop.className = 'beep-pop'; pop.textContent = '삑!'; el.appendChild(pop);
+  // 3D 핸드 스캐너 들리며 빨간 레이저 빔 발사!
+  scannerAnim = 0.42;
+  const wrap = document.getElementById('stage3dWrap');
+  const bp = document.createElement('div');
+  bp.className = 'beep-float'; bp.textContent = '삑! 스캔 완료';
+  wrap.appendChild(bp);
+  setTimeout(() => bp.remove(), 550);
+
+  renderScanHud();
+  renderPOS();
+  if (curQ.items.every((it, i) => scannedCounts[i] >= it.qty)) {
+    setTimeout(preparePaymentStep, 240);
   }
-  if (bstrip) {
-    const beam = document.createElement('div'); beam.className = 'laser-beam'; bstrip.appendChild(beam);
-  }
-  setTimeout(() => {
-    renderItems();
-    renderPOS();
-    if (curQ.items.every((it, i) => scannedCounts[i] >= it.qty)) openDrawerStep();
-  }, 210);
 }
 
-function openDrawerStep() {
+// 2단계: 손님이 돈 내밀고 -> 시우가 직접 돈통 눌러 열기!
+function preparePaymentStep() {
+  readyToOpenDrawer = true;
+  sfxBill();
+  spawn3DPaidMoney();
+  document.getElementById('paidVal').textContent = fmt(curQ.paid);
+  document.getElementById('hudPaid').classList.add('show');
+  document.getElementById('speech').textContent = `여기 ${fmt(curQ.paid)} 드릴게요! 돈통을 열어 거스름돈 주세요~`;
+  document.getElementById('stepBanner').textContent = '2단계: 아래 [돈통 열기]를 눌러 금전함을 여세요!';
+  setDrawerState('ready');
+}
+
+function onClickOpenDrawer() {
+  if (!readyToOpenDrawer || drawerOpen || locked) return;
   drawerOpen = true;
   sfxDrawerOpen();
-  document.getElementById('paidZone').classList.add('ready');
-  document.getElementById('paidVal').textContent = fmt(curQ.paid);
-  document.getElementById('paidVisual').innerHTML = breakdownPaid(curQ.paid).map(v => miniMoneySVG(v, 'paid')).join('');
-  document.getElementById('speech').textContent = `여기 ${fmt(curQ.paid)} 드릴게요! 거스름돈 주세요~`;
-  document.getElementById('stepBanner').textContent = '2단계: 돈통에서 지폐·동전을 꺼내 주세요!';
+  document.getElementById('stepBanner').textContent = '3단계: 돈통에서 지폐·동전을 꺼내 거스름돈 드리기!';
   document.getElementById('giveBtn').disabled = false;
-  setDrawerState(true);
+  setDrawerState('open');
   renderTray();
 }
 
-function setDrawerState(open) {
+function setDrawerState(mode) {
   const led = document.getElementById('drawerLed');
   const st = document.getElementById('drawerStatus');
+  const closedFace = document.getElementById('drawerClosedFace');
+  const openBtn = document.getElementById('drawerOpenBtn');
   const inner = document.getElementById('drawerInner');
-  if (open) {
+
+  if (mode === 'open') {
     led.classList.add('open');
     st.textContent = '🔓 금전함 열림 · 지폐·동전을 눌러 꺼내세요!';
-    inner.classList.remove('locked');
+    closedFace.classList.add('hidden');
+    inner.classList.remove('hidden');
+  } else if (mode === 'ready') {
+    led.classList.add('open');
+    st.textContent = '💵 현금 수령 완료 · 아래 돈통을 눌러 열어주세요!';
+    closedFace.classList.remove('hidden', 'disabled');
+    closedFace.classList.add('ready');
+    openBtn.textContent = '🔓 돈통 열기! (철컥)';
+    inner.classList.add('hidden');
   } else {
     led.classList.remove('open');
     st.textContent = '🔒 금전함 닫힘 (물건 바코드 먼저 스캔)';
-    inner.classList.add('locked');
+    closedFace.classList.remove('hidden', 'ready');
+    closedFace.classList.add('disabled');
+    openBtn.textContent = '🔒 바코드 먼저 스캔';
+    inner.classList.add('hidden');
   }
 }
 
 function renderPOS() {
   const lines = document.getElementById('posLines');
-  let sum = 0;
-  const html = [];
+  let sum = 0; const html = [];
   curQ.items.forEach((it, i) => {
     const cnt = scannedCounts[i];
     if (cnt > 0) {
-      const sub = it.price * cnt;
-      sum += sub;
-      const label = it.qty > 1 ? `${it.name}(${it.price}×${cnt})` : it.name;
-      html.push(`<div class="pos-line"><span>${label}</span><span>${fmt(sub)}</span></div>`);
+      const sub = it.price * cnt; sum += sub;
+      const lbl = it.qty > 1 ? `${it.name}(${it.price}×${cnt})` : it.name;
+      html.push(`<div class="line"><span>${lbl}</span><span>${fmt(sub)}</span></div>`);
     }
   });
-  lines.innerHTML = html.length ? html.join('') : '<div style="color:#64748b">물건 바코드를 눌러 찍으세요...</div>';
+  lines.innerHTML = html.length ? html.join('') : '<span style="color:#64748b">물건 바코드를 찍으세요...</span>';
   document.getElementById('posTotal').textContent = fmt(sum);
+  update3DPosScreen(sum);
 }
 
 function takeMoney(val, btnEl) {
   if (locked || !drawerOpen) return;
   tray.push(val);
   if (val >= 1000) sfxBill(); else sfxCoin(val);
-  // 돈통에서 트레이로 진짜 돈이 날아가는 연출!
-  animateFlyingMoney(val, btnEl, document.getElementById('trayChips'), 0);
+  animateFlyingMoney(val, btnEl, document.getElementById('trayChips'));
   renderTray();
+  add3DMoneyToTray(val);
 }
 function removeFromTray(idx) {
   if (locked || !drawerOpen) return;
-  const val = tray[idx];
-  tray.splice(idx, 1);
+  const val = tray[idx]; tray.splice(idx, 1);
   if (val >= 1000) sfxBill(); else sfxCoin(val);
   renderTray();
+  sync3DTrayMoney();
 }
 function clearTray() {
   if (locked || !drawerOpen) return;
-  tray = [];
-  renderTray();
+  tray = []; renderTray(); sync3DTrayMoney();
 }
 function renderTray() {
   const sum = tray.reduce((a, b) => a + b, 0);
   document.getElementById('traySum').textContent = fmt(sum);
   const box = document.getElementById('trayChips');
-  if (!drawerOpen) {
-    box.innerHTML = '<span class="tray-hint">바코드를 찍으면 돈통이 열려요</span>';
-    return;
-  }
-  if (tray.length === 0) {
-    box.innerHTML = '<span class="tray-hint">아래 돈통에서 지폐·동전을 꺼내세요</span>';
-    return;
-  }
-  box.innerHTML = tray.map((v, i) =>
-    `<span class="tray-money" onclick="removeFromTray(${i})" title="누르면 다시 넣기">${miniMoneySVG(v, 'tray')}</span>`
-  ).join('');
+  if (!drawerOpen) { box.innerHTML = '<span style="font-size:10px;color:#93c5fd">스캔하면 돈통이 열려요</span>'; return; }
+  if (tray.length === 0) { box.innerHTML = '<span style="font-size:10px;color:#93c5fd">돈통에서 지폐·동전을 꺼내세요</span>'; return; }
+  box.innerHTML = tray.map((v, i) => `<span class="tray-money" onclick="removeFromTray(${i})">${miniMoneySVG(v)}</span>`).join('');
 }
 
 function toggleHint() {
   const hd = document.getElementById('hintDrawer');
   if (hd.classList.contains('show')) { hd.classList.remove('show'); return; }
   if (!drawerOpen) {
-    hd.innerHTML = '<strong>💡 먼저 카운터 위의 물건 바코드를 찍어주세요!</strong>';
-    hd.classList.add('show');
-    return;
+    hd.innerHTML = readyToOpenDrawer
+      ? '<strong>💡 아래 초록색 [돈통 열기!]를 눌러 금전함을 먼저 열어주세요!</strong>'
+      : '<strong>💡 먼저 카운터 위 3D 물건 바코드를 찍어주세요!</strong>';
+    hd.classList.add('show'); return;
   }
   const p1 = String(curQ.paid).padStart(4, ' ').replace(/ /g, '&nbsp;');
   const p2 = String(curQ.total).padStart(4, ' ').replace(/ /g, '&nbsp;');
-  hd.innerHTML = `
-    <div style="font-size:12.5px;font-weight:800">💡 ${curQ.hintText}</div>
-    <div class="vert-math">
-      <div>&nbsp;&nbsp;${p1}</div>
-      <div>- ${p2}</div>
-      <div class="bar">?</div>
-    </div>`;
+  hd.innerHTML = `<div style="font-size:12px;font-weight:800">💡 ${curQ.hintText}</div>
+    <div class="vert-math"><div>&nbsp;&nbsp;${p1}</div><div>- ${p2}</div><div class="bar">?</div></div>`;
   hd.classList.add('show');
 }
 
@@ -1409,59 +1787,35 @@ function giveChange() {
 
   if (sum === curQ.change) {
     locked = true;
-    // 트레이의 진짜 돈들이 손님에게 차례로 날아가 건네주는 연출!
-    const trayEl = document.getElementById('trayChips');
-    const custEl = document.getElementById('customerStage');
-    tray.slice(0, 8).forEach((v, idx) => {
-      animateFlyingMoney(v, trayEl, custEl, idx * 55);
-    });
-
-    // 손님 활짝 웃는 3D 표정 + 반짝이!
-    const av = document.getElementById('avatar');
-    av.innerHTML = renderCustomer3D(curQ.avatar, 'happy');
-    av.className = 'customer-3d happy';
-    const sp = document.createElement('div');
-    sp.className = 'hand-sparkle';
-    sp.textContent = '💖';
-    custEl.appendChild(sp);
-    setTimeout(() => sp.remove(), 820);
-
     sfxDrawerClose();
     setTimeout(sfxSuccess, 120);
-    setDrawerState(false);
+    setDrawerState('locked');
+
+    launch3DMoneyToCustomer();
+    customerAnim = { state: 'happy', t: 0, targetZ: -0.92 };
 
     if (!hadWrong) { dayFirstTry++; combo++; } else { combo = 0; }
     const baseReward = level === 1 ? 200 : level === 2 ? 300 : 400;
     const coffeeBonus = state.owned.includes('coffee') ? 100 : 0;
     const comboMult = state.owned.includes('cat') ? 100 : 50;
-    const comboBonus = combo >= 2 ? combo * comboMult : 0;
-    const earned = baseReward + coffeeBonus + comboBonus;
+    const earned = baseReward + coffeeBonus + (combo >= 2 ? combo * comboMult : 0);
 
-    daySales += curQ.total;
-    dayWageEarned += earned;
-    state.wage += earned;
-    state.totalServed++;
-    saveState();
-    renderStoreUpgrades();
+    daySales += curQ.total; dayWageEarned += earned;
+    state.wage += earned; state.totalServed++;
+    saveState(); renderStoreUpgrades();
 
     document.getElementById('speech').textContent = '우와, 정확해요! 감사합니다~ 또 올게요! 😊';
-    toast.textContent = `정확해요! 거스름돈 ${fmt(curQ.change)} 완료! (알바비 +${fmt(earned)}) 👏`;
+    toast.textContent = `정확해요! 거스름돈 ${fmt(curQ.change)} 전달 완료! (알바비 +${fmt(earned)}) 👏`;
     toast.className = 'toast ok';
 
     setTimeout(() => {
       if (customerIdx < CUSTOMERS_PER_DAY) { customerIdx++; loadNextCustomer(true); }
       else openDaySummary();
-    }, 1350);
+    }, 1550);
   } else {
-    hadWrong = true;
-    combo = 0;
-    sfxWrong();
-    const av = document.getElementById('avatar');
-    av.innerHTML = renderCustomer3D(curQ.avatar, 'confused');
-    av.className = 'customer-3d confused';
-    const msg = sum < curQ.change
-      ? '어? 거스름돈이 조금 부족해요! 돈통에서 더 꺼내 주세요.'
-      : '어머! 거스름돈이 너무 많아요! 트레이의 돈을 눌러 빼 보세요.';
+    hadWrong = true; combo = 0; sfxWrong();
+    customerAnim = { state: 'confused', t: 0, targetZ: -0.92 };
+    const msg = sum < curQ.change ? '어? 거스름돈이 조금 부족해요! 더 꺼내 주세요.' : '어머! 거스름돈이 너무 많아요! 트레이 돈을 눌러 빼세요.';
     document.getElementById('speech').textContent = msg;
     toast.textContent = `다시 계산해 볼까요? (${sum < curQ.change ? '조금 더 필요' : '조금 너무 많음'})`;
     toast.className = 'toast ng';
@@ -1471,9 +1825,7 @@ function giveChange() {
 function openDaySummary() {
   document.getElementById('dayEmoji').textContent = dayFirstTry >= 7 ? '🏆' : '🎉';
   document.getElementById('dayTitle').textContent = `DAY ${state.day} 영업 마감!`;
-  document.getElementById('daySub').textContent = dayFirstTry >= 7
-    ? '완벽한 계산 실력! 최고 사장님이에요!'
-    : '오늘도 열심히 일했어요! 내일은 더 잘할 수 있어요!';
+  document.getElementById('daySub').textContent = dayFirstTry >= 7 ? '완벽한 계산 실력! 최고 사장님!' : '오늘도 열심히 일했어요!';
   document.getElementById('mFirst').textContent = `${dayFirstTry} / ${CUSTOMERS_PER_DAY}`;
   document.getElementById('mSales').textContent = fmt(daySales);
   document.getElementById('mWage').textContent = `+${fmt(dayWageEarned)}`;
@@ -1485,21 +1837,13 @@ function nextDay() {
   customerIdx = 1; daySales = 0; dayWageEarned = 0; dayFirstTry = 0;
   loadNextCustomer(true);
 }
-function closeDayOpenShop() {
-  document.getElementById('dayModal').classList.remove('show');
-  openShop();
-}
+function closeDayOpenShop() { document.getElementById('dayModal').classList.remove('show'); openShop(); }
 function openShop() {
   document.getElementById('shopWage').textContent = fmt(state.wage);
   document.getElementById('shopList').innerHTML = UPGRADES.map(u => {
-    const owned = state.owned.includes(u.id);
-    const canBuy = !owned && state.wage >= u.cost;
-    return `<div class="shop-item">
-      <div><div class="info">${u.icon} ${u.name}</div><div class="desc">${u.desc}</div></div>
-      <button class="buy-btn ${owned ? 'owned' : ''}" ${owned || !canBuy ? 'disabled' : ''} onclick="buyUpgrade('${u.id}')">
-        ${owned ? '보유 중 ✓' : fmt(u.cost)}
-      </button>
-    </div>`;
+    const owned = state.owned.includes(u.id), canBuy = !owned && state.wage >= u.cost;
+    return `<div class="shop-item"><div><div class="info">${u.icon} ${u.name}</div><div class="desc">${u.desc}</div></div>
+      <button class="buy-btn ${owned ? 'owned' : ''}" ${owned || !canBuy ? 'disabled' : ''} onclick="buyUpgrade('${u.id}')">${owned ? '보유 중 ✓' : fmt(u.cost)}</button></div>`;
   }).join('');
   document.getElementById('shopModal').classList.add('show');
 }
@@ -1520,6 +1864,7 @@ function setLevel(lvl) {
   loadNextCustomer(false);
 }
 
+initThree();
 renderStoreUpgrades();
 loadNextCustomer(false);
 </script>
