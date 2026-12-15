@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>시우 편의점 24시 · 알바 타이쿤</title>
+<style>
+  :root {
+    --brand: #0284c7;
+    --brand-dark: #0369a1;
+    --accent: #f59e0b;
+    --pos-bg: #0f172a;
+    --pos-screen: #111827;
+    --pos-green: #4ade80;
+    --drawer-bg: #1e293b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  body {
+    margin: 0;
+    padding: 10px;
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    background: radial-gradient(circle at top, #bae6fd 0%, #e2e8f0 65%, #cbd5e1 100%);
+    color: #0f172a;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .game-shell {
+    width: 100%;
+    max-width: 600px;
+    background: #fff;
+    border-radius: 22px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.2);
+    overflow: hidden;
+    border: 3px solid #0f172a;
+    position: relative;
+  }
+
+  /* 1. 편의점 간판 (타이쿤 상단바) */
+  .awning {
+    background: repeating-linear-gradient(
+      90deg,
+      #0284c7 0px, #0284c7 26px,
+      #38bdf8 26px, #38bdf8 52px
+    );
+    height: 10px;
+  }
+  .awning.gold {
+    background: repeating-linear-gradient(
+      90deg,
+      #d97706 0px, #d97706 26px,
+      #fbbf24 26px, #fbbf24 52px
+    );
+  }
+  .topbar {
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .store-name {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: #38bdf8;
+  }
+  .store-name.gold { color: #fbbf24; }
+  .rank-tag {
+    font-size: 11px;
+    font-weight: 800;
+    background: #334155;
+    color: #fde047;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .top-stats {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pill {
+    background: #1e293b;
+    border: 1px solid #334155;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #f8fafc;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .pill.wage { color: #fde047; border-color: #ca8a04; }
+  .icon-btn {
+    background: #1e293b;
+    border: 1px solid #475569;
+    color: #fff;
+    border-radius: 10px;
+    padding: 5px 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .icon-btn:active { transform: scale(0.94); }
+
+  /* 난이도 & 진행 바 */
+  .subbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 12px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #cbd5e1;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .lvl-group {
+    display: flex;
+    gap: 4px;
+  }
+  .lvl-btn {
+    padding: 5px 9px;
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    color: #475569;
+    cursor: pointer;
+  }
+  .lvl-btn.active {
+    background: #0284c7;
+    color: #fff;
+    border-color: #0369a1;
+  }
+  .day-info {
+    font-size: 12px;
+    font-weight: 800;
+    color: #334155;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .combo-badge {
+    background: #f97316;
+    color: #fff;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    display: none;
+  }
+  .combo-badge.show { display: inline-block; animation: pop 0.2s; }
+
+  /* 2. 매장 카운터 뷰 (손님 + 진열대 + 장식) */
+  .store-scene {
+    background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 62%, #d6c2a8 62%, #c4a987 100%);
+    padding: 12px 14px 10px;
+    position: relative;
+    border-bottom: 4px solid #785a3a;
+  }
+  .shelf-bg {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 6px;
+    min-height: 22px;
+  }
+  .deco-bar {
+    display: flex;
+    gap: 6px;
+    font-size: 18px;
+  }
+  .deco-chip {
+    background: rgba(255,255,255,0.85);
+    border: 1px solid #bae6fd;
+    border-radius: 8px;
+    padding: 1px 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #0369a1;
+  }
+  .step-banner {
+    background: #0f172a;
+    color: #fde047;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    letter-spacing: -0.2px;
+  }
+  .customer-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .customer-avatar {
+    font-size: 54px;
+    line-height: 1;
+    filter: drop-shadow(0 4px 4px rgba(0,0,0,0.15));
+    transition: transform 0.25s;
+  }
+  .customer-avatar.enter { animation: slideIn 0.35s ease-out; }
+  @keyframes slideIn {
+    from { transform: translateX(-30px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  .bubble {
+    flex: 1;
+    background: #fff;
+    border: 2px solid #0f172a;
+    border-radius: 14px;
+    padding: 8px 12px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #1e293b;
+    position: relative;
+    box-shadow: 0 3px 0 rgba(15,23,42,0.1);
+  }
+  .bubble::before {
+    content: '';
+    position: absolute;
+    left: -9px;
+    bottom: 14px;
+    border-width: 7px 9px 7px 0;
+    border-style: solid;
+    border-color: transparent #0f172a transparent transparent;
+  }
+
+  /* 카운터 위 물건들 (클릭해서 바코드 스캔!) */
+  .counter-mat {
+    background: rgba(255,255,255,0.72);
+    border: 2px solid #9a7b56;
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 76px;
+  }
+  .items-zone {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    flex: 1;
+  }
+  .scan-item {
+    background: #fff;
+    border: 2.5px solid #f59e0b;
+    border-radius: 12px;
+    padding: 7px 10px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    cursor: crosshair;
+    position: relative;
+    transition: all 0.15s;
+    box-shadow: 0 3px 0 #d97706;
+    animation: pulseBorder 1.4s infinite;
+    min-width: 124px;
+    overflow: visible;
+  }
+  .scan-item:hover:not(.scanned) {
+    border-color: #ef4444;
+    box-shadow: 0 3px 0 #dc2626, 0 0 10px rgba(239,68,68,0.28);
+  }
+  .scan-item:active:not(.scanned) { transform: translateY(2px); box-shadow: 0 1px 0 #d97706; }
+  .scan-item.scanned {
+    border-color: #22c55e;
+    background: #f0fdf4;
+    box-shadow: none;
+    animation: none;
+    opacity: 0.9;
+    cursor: default;
+  }
+  .scan-item-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .scan-item .ic { font-size: 26px; line-height: 1; }
+  .scan-item .meta { text-align: left; }
+  .scan-item .nm { font-size: 12px; font-weight: 800; color: #0f172a; }
+  .scan-item .pr { font-size: 12px; font-weight: 800; color: #0284c7; }
+  /* 리얼 바코드 줄무늬 */
+  .barcode-strip {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 3px 5px 1px;
+    position: relative;
+    overflow: hidden;
+  }
+  .barcode-bars {
+    height: 16px;
+    background: repeating-linear-gradient(
+      90deg,
+      #0f172a 0px, #0f172a 2px, transparent 2px, transparent 4px,
+      #0f172a 4px, #0f172a 5px, transparent 5px, transparent 7px,
+      #0f172a 7px, #0f172a 10px, transparent 10px, transparent 11px,
+      #0f172a 11px, #0f172a 12px, transparent 12px, transparent 15px,
+      #0f172a 15px, #0f172a 17px, transparent 17px, transparent 19px
+    );
+  }
+  .barcode-num {
+    font-family: 'Consolas', monospace;
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    color: #475569;
+    text-align: center;
+    line-height: 1.1;
+  }
+  /* 빨간 스캐너 레이저 빔 */
+  .laser-beam {
+    position: absolute;
+    left: -4px;
+    right: -4px;
+    height: 3px;
+    background: #ef4444;
+    box-shadow: 0 0 8px 2px rgba(239, 68, 68, 0.9), 0 0 16px rgba(239, 68, 68, 0.7);
+    top: 50%;
+    pointer-events: none;
+    animation: laserSweep 0.24s ease-out forwards;
+  }
+  @keyframes laserSweep {
+    0%   { top: 10%; opacity: 1; }
+    50%  { top: 85%; opacity: 1; }
+    100% { top: 45%; opacity: 0; }
+  }
+  .scan-item .tag-scan {
+    font-size: 10px;
+    font-weight: 900;
+    background: #ef4444;
+    color: #fff;
+    padding: 1px 6px;
+    border-radius: 4px;
+    position: absolute;
+    top: -9px;
+    right: -6px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .scan-item.scanned .tag-scan { background: #16a34a; }
+  .beep-pop {
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #ef4444;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 999px;
+    pointer-events: none;
+    animation: beepFloat 0.45s ease-out forwards;
+    z-index: 10;
+  }
+  @keyframes beepFloat {
+    0%   { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+    100% { opacity: 0; transform: translate(-50%, -18px) scale(1.1); }
+  }
+  @keyframes pulseBorder {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+  /* 레이저 플래시 */
+  .laser-flash {
+    position: absolute;
+    inset: 0;
+    background: rgba(239, 68, 68, 0.35);
+    border-radius: 10px;
+    pointer-events: none;
+    animation: flashOut 0.22s forwards;
+  }
+  @keyframes flashOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
+  /* 손님이 낸 돈 (카운터 오른쪽) */
+  .paid-zone {
+    background: #ecfdf5;
+    border: 2px solid #10b981;
+    border-radius: 10px;
+    padding: 6px 10px;
+    text-align: center;
+    min-width: 112px;
+    opacity: 0.35;
+    transition: all 0.25s;
+  }
+  .paid-zone.ready {
+    opacity: 1;
+    box-shadow: 0 3px 10px rgba(16,185,129,0.25);
+    animation: pop 0.25s;
+  }
+  .paid-zone .lbl { font-size: 10.5px; font-weight: 800; color: #047857; }
+  .paid-zone .val { font-size: 19px; font-weight: 900; color: #065f46; }
+
+  /* 3. POS 모니터 + 거스름돈 트레이 */
+  .pos-panel {
+    background: #0f172a;
+    padding: 10px 12px;
+    color: #fff;
+  }
+  .pos-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 10px;
+  }
+  .pos-screen {
+    background: #020617;
+    border: 2px solid #334155;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-family: 'Consolas', 'Malgun Gothic', monospace;
+  }
+  .pos-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: #94a3b8;
+    border-bottom: 1px dashed #334155;
+    padding-bottom: 4px;
+    margin-bottom: 5px;
+  }
+  .pos-lines {
+    min-height: 44px;
+    font-size: 12px;
+    color: #cbd5e1;
+    line-height: 1.45;
+  }
+  .pos-line {
+    display: flex;
+    justify-content: space-between;
+  }
+  .pos-totals {
+    border-top: 1px dashed #334155;
+    margin-top: 5px;
+    padding-top: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .pos-totals .t-lbl { font-size: 11px; color: #94a3b8; }
+  .pos-totals .t-val { font-size: 18px; font-weight: 900; color: #4ade80; }
+
+  /* 거스름돈 접시 (손님에게 건넬 돈) */
+  .change-tray {
+    background: #1e293b;
+    border: 2px dashed #38bdf8;
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .tray-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .tray-top .lbl { font-size: 11px; color: #7dd3fc; font-weight: 800; }
+  .tray-top .sum { font-size: 20px; font-weight: 900; color: #fde047; }
+  .tray-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+    min-height: 44px;
+    align-content: flex-start;
+  }
+  .tray-hint { font-size: 11px; color: #64748b; }
+  .t-chip {
+    font-size: 11px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 999px;
+    cursor: pointer;
+    animation: pop 0.14s ease-out;
+  }
+  .t-chip.b5000 { background: #fb923c; color: #431407; }
+  .t-chip.b1000 { background: #60a5fa; color: #172554; }
+  .t-chip.c500  { background: #e2e8f0; color: #0f172a; }
+  .t-chip.c100  { background: #cbd5e1; color: #1e293b; }
+  .t-chip.c50   { background: #fde047; color: #713f12; }
+  .t-chip.c10   { background: #f59e0b; color: #451a03; }
+
+  /* 4. 실제 포스기 돈통 (Cash Drawer) */
+  .drawer-casing {
+    background: #334155;
+    padding: 10px 12px 12px;
+    border-top: 3px solid #475569;
+    position: relative;
+  }
+  .drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .drawer-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: #cbd5e1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .drawer-led {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+    display: inline-block;
+  }
+  .drawer-led.open { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+  .drawer-inner {
+    background: #1e293b;
+    border: 3px solid #0f172a;
+    border-radius: 12px;
+    padding: 9px;
+    box-shadow: inset 0 6px 14px rgba(0,0,0,0.5);
+    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .drawer-inner.locked {
+    opacity: 0.42;
+    filter: grayscale(0.6);
+    pointer-events: none;
+    transform: translateY(-4px) scale(0.99);
+  }
+  /* 윗칸: 지폐 칸막이 */
+  .bill-slots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .bill-slot {
+    background: #0f172a;
+    border-radius: 8px;
+    padding: 6px;
+    border: 1.5px solid #475569;
+  }
+  .paper-bill {
+    width: 100%;
+    height: 46px;
+    border-radius: 6px;
+    border: 2px solid;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 12px;
+    font-weight: 900;
+    position: relative;
+    transition: transform 0.08s;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.35);
+  }
+  .paper-bill:active { transform: translateY(3px) scale(0.97); box-shadow: 0 1px 0 rgba(0,0,0,0.35); }
+  .paper-bill.b1000 {
+    background: linear-gradient(135deg, #dbeafe 0%, #93c5fd 55%, #60a5fa 100%);
+    border-color: #1d4ed8;
+    color: #1e3a8a;
+  }
+  .paper-bill.b5000 {
+    background: linear-gradient(135deg, #ffedd5 0%, #fdba74 55%, #fb923c 100%);
+    border-color: #c2410c;
+    color: #7c2d12;
+  }
+  .paper-bill .b-amt { font-size: 17px; }
+  .paper-bill .b-sub { font-size: 10px; opacity: 0.8; }
+
+  /* 아랫칸: 동전 칸막이 */
+  .coin-slots {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .coin-slot {
+    background: #0f172a;
+    border-radius: 8px;
+    padding: 7px 4px;
+    border: 1.5px solid #475569;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .metal-coin {
+    border-radius: 50%;
+    border: 3px solid;
+    cursor: pointer;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.08s;
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.65), 0 4px 0 rgba(0,0,0,0.4);
+  }
+  .metal-coin:active { transform: translateY(3px) scale(0.92); box-shadow: 0 1px 0 rgba(0,0,0,0.4); }
+  .c500 {
+    width: 56px; height: 56px; font-size: 15px;
+    background: radial-gradient(circle at 30% 30%, #f8fafc, #cbd5e1 65%, #94a3b8);
+    border-color: #64748b; color: #0f172a;
+  }
+  .c100 {
+    width: 50px; height: 50px; font-size: 14px;
+    background: radial-gradient(circle at 30% 30%, #ffffff, #e2e8f0 65%, #94a3b8);
+    border-color: #94a3b8; color: #1e293b;
+  }
+  .c50 {
+    width: 45px; height: 45px; font-size: 13px;
+    background: radial-gradient(circle at 30% 30%, #fef9c3, #fde047 65%, #ca8a04);
+    border-color: #a16207; color: #713f12;
+  }
+  .c10 {
+    width: 42px; height: 42px; font-size: 12px;
+    background: radial-gradient(circle at 30% 30%, #fed7aa, #f59e0b 65%, #b45309);
+    border-color: #92400e; color: #451a03;
+  }
+
+  /* 액션 버튼 */
+  .action-bar {
+    display: grid;
+    grid-template-columns: 0.9fr 1fr 2.1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .btn-act {
+    padding: 12px 6px;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.25);
+  }
+  .btn-act:active { transform: translateY(2px); box-shadow: none; }
+  .btn-clear { background: #64748b; color: #fff; }
+  .btn-hint  { background: #fbbf24; color: #451a03; }
+  .btn-give  { background: #22c55e; color: #052e16; font-size: 16px; }
+  .btn-give:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; box-shadow: none; }
+
+  /* 피드백 & 힌트 */
+  .toast {
+    margin-top: 9px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 800;
+    text-align: center;
+    display: none;
+  }
+  .toast.ok { display: block; background: #dcfce7; color: #166534; border: 2px solid #4ade80; }
+  .toast.ng { display: block; background: #fee2e2; color: #991b1b; border: 2px solid #f87171; }
+
+  .hint-drawer {
+    margin-top: 9px;
+    background: #fffbeb;
+    border: 2px solid #f59e0b;
+    border-radius: 10px;
+    padding: 10px;
+    display: none;
+    text-align: center;
+    color: #78350f;
+  }
+  .hint-drawer.show { display: block; }
+  .vert-math {
+    display: inline-block;
+    font-family: 'Consolas', monospace;
+    font-size: 20px;
+    font-weight: 900;
+    text-align: right;
+    background: #fff;
+    padding: 6px 16px;
+    border-radius: 8px;
+    border: 1px solid #fcd34d;
+    color: #0f172a;
+    margin-top: 5px;
+    line-height: 1.25;
+  }
+  .vert-math .bar { border-top: 2px solid #0f172a; padding-top: 2px; color: #0284c7; }
+
+  /* 모달 (마감 정산 / 타이쿤 업그레이드 샵) */
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.78);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 440px;
+    background: #fff;
+    border-radius: 18px;
+    padding: 18px;
+    border: 3px solid #0f172a;
+    text-align: center;
+  }
+  .modal h2 { margin: 0 0 6px; font-size: 21px; }
+  .modal .sub { font-size: 13px; color: #64748b; margin-bottom: 12px; }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .stat-box {
+    background: #f1f5f9;
+    border-radius: 10px;
+    padding: 10px 4px;
+  }
+  .stat-box .n { font-size: 18px; font-weight: 900; color: #0284c7; }
+  .stat-box .l { font-size: 11px; font-weight: 700; color: #64748b; }
+  .shop-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 12px 0;
+    text-align: left;
+  }
+  .shop-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 11px;
+    padding: 9px 11px;
+  }
+  .shop-item .info { font-size: 13px; font-weight: 800; color: #0f172a; }
+  .shop-item .desc { font-size: 11px; color: #64748b; font-weight: 600; }
+  .buy-btn {
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: none;
+    background: #f59e0b;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .buy-btn.owned { background: #16a34a; cursor: default; }
+  .buy-btn:disabled:not(.owned) { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+  .primary-btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: #0284c7;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+
+  @keyframes pop {
+    from { transform: scale(0.75); opacity: 0.4; }
+    to { transform: scale(1); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="game-shell">
+  <div class="awning" id="awning"></div>
+
+  <!-- 상단 타이쿤 바 -->
+  <div class="topbar">
+    <div class="brand-wrap">
+      <div class="store-name" id="storeName">🏪 시우 편의점 24시</div>
+      <span class="rank-tag" id="rankTag">초보 알바</span>
+    </div>
+    <div class="top-stats">
+      <div class="pill wage" id="wagePill">💰 0원</div>
+      <button class="icon-btn" onclick="openShop()">🛒 꾸미기</button>
+      <button class="icon-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+    </div>
+  </div>
+
+  <!-- 난이도 & 일차 -->
+  <div class="subbar">
+    <div class="lvl-group">
+      <button class="lvl-btn active" onclick="setLevel(1)">1단계 쉬움</button>
+      <button class="lvl-btn" onclick="setLevel(2)">2단계 받아내림</button>
+      <button class="lvl-btn" onclick="setLevel(3)">3단계 곱셈</button>
+    </div>
+    <div class="day-info">
+      <span id="dayText">DAY 1 · 손님 1/8</span>
+      <span class="combo-badge" id="comboBadge">🔥 2연속!</span>
+    </div>
+  </div>
+
+  <!-- 편의점 카운터 장면 -->
+  <div class="store-scene">
+    <div class="shelf-bg">
+      <div class="deco-bar" id="decoBar">
+        <span class="deco-chip">🧃 음료 냉장고</span>
+      </div>
+      <div class="step-banner" id="stepBanner">1단계: 물건을 눌러 바코드를 찍으세요!</div>
+    </div>
+
+    <div class="customer-row">
+      <div class="customer-avatar enter" id="avatar">🧒</div>
+      <div class="bubble" id="speech">어서오세요~ 물건 바코드 찍어주세요!</div>
+    </div>
+
+    <div class="counter-mat">
+      <div class="items-zone" id="itemsZone"></div>
+      <div class="paid-zone" id="paidZone">
+        <div class="lbl">손님이 낸 돈</div>
+        <div class="val" id="paidVal">대기 중</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POS 모니터 + 거스름돈 접시 -->
+  <div class="pos-panel">
+    <div class="pos-grid">
+      <div class="pos-screen">
+        <div class="pos-head">
+          <span>SIWOO POS v2.4</span>
+          <span id="posClock">DAY 1</span>
+        </div>
+        <div class="pos-lines" id="posLines">
+          <div style="color:#64748b">물건을 눌러 스캔하세요...</div>
+        </div>
+        <div class="pos-totals">
+          <span class="t-lbl">합계 금액</span>
+          <span class="t-val" id="posTotal">0원</span>
+        </div>
+      </div>
+
+      <div class="change-tray">
+        <div class="tray-top">
+          <span class="lbl">거스름돈 접시 (누르면 빼기)</span>
+          <span class="sum" id="traySum">0원</span>
+        </div>
+        <div class="tray-chips" id="trayChips">
+          <span class="tray-hint">바코드를 다 찍으면 돈통이 열려요</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 실제 포스기 돈통 (Cash Drawer) -->
+  <div class="drawer-casing">
+    <div class="drawer-header">
+      <div class="drawer-label">
+        <span class="drawer-led" id="drawerLed"></span>
+        <span id="drawerStatus">🔒 금전함 닫힘 (바코드 먼저 스캔)</span>
+      </div>
+    </div>
+
+    <div class="drawer-inner locked" id="drawerInner">
+      <div class="bill-slots">
+        <div class="bill-slot">
+          <button class="paper-bill b5000" onclick="takeMoney(5000)">
+            <span class="b-amt">5,000원</span>
+            <span class="b-sub">지폐</span>
+          </button>
+        </div>
+        <div class="bill-slot">
+          <button class="paper-bill b1000" onclick="takeMoney(1000)">
+            <span class="b-amt">1,000원</span>
+            <span class="b-sub">지폐</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="coin-slots">
+        <div class="coin-slot"><button class="metal-coin c500" onclick="takeMoney(500)">500</button></div>
+        <div class="coin-slot"><button class="metal-coin c100" onclick="takeMoney(100)">100</button></div>
+        <div class="coin-slot"><button class="metal-coin c50"  onclick="takeMoney(50)">50</button></div>
+        <div class="coin-slot"><button class="metal-coin c10"  onclick="takeMoney(10)">10</button></div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn-act btn-clear" onclick="clearTray()">비우기</button>
+      <button class="btn-act btn-hint" onclick="toggleHint()">메모 💡</button>
+      <button class="btn-act btn-give" id="giveBtn" onclick="giveChange()" disabled>거스름돈 드리기!</button>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <div class="hint-drawer" id="hintDrawer"></div>
+  </div>
+
+  <!-- 영업 마감 정산 모달 -->
+  <div class="modal-backdrop" id="dayModal">
+    <div class="modal">
+      <div style="font-size:48px" id="dayEmoji">🎉</div>
+      <h2 id="dayTitle">DAY 1 영업 마감!</h2>
+      <div class="sub" id="daySub">오늘도 정확하게 계산했어요!</div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="n" id="mFirst">0/8</div><div class="l">한 번에 성공</div></div>
+        <div class="stat-box"><div class="n" id="mSales">0원</div><div class="l">오늘 매출</div></div>
+        <div class="stat-box"><div class="n" id="mWage">+0원</div><div class="l">받은 알바비</div></div>
+      </div>
+      <button class="primary-btn" style="background:#f59e0b" onclick="closeDayOpenShop()">🛒 알바비로 매장 꾸미기</button>
+      <button class="primary-btn" onclick="nextDay()">다음 날 출근하기 (DAY +1) ▶</button>
+    </div>
+  </div>
+
+  <!-- 타이쿤 업그레이드 샵 모달 -->
+  <div class="modal-backdrop" id="shopModal">
+    <div class="modal">
+      <h2>🛒 시우 편의점 꾸미기</h2>
+      <div class="sub">열심히 계산해서 번 알바비: <strong id="shopWage" style="color:#d97706">0원</strong></div>
+      <div class="shop-list" id="shopList"></div>
+      <button class="primary-btn" onclick="closeShop()">카운터로 돌아가기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ITEMS_BASE = [
+  { icon: '🍬', name: '새콤젤리' },
+  { icon: '🍙', name: '삼각김밥' },
+  { icon: '🥛', name: '초코우유' },
+  { icon: '🍪', name: '초코쿠키' },
+  { icon: '🧃', name: '사과주스' },
+  { icon: '🍩', name: '도넛' },
+  { icon: '🌭', name: '핫도그' },
+  { icon: '🍟', name: '감자과자' }
+];
+const AVATARS = ['🧒', '👧', '👩', '👨', '👵', '👴', '🧑', '👦', '🧑‍🍳', '👮'];
+const GREETINGS = [
+  '안녕하세요! 이거 계산해 주세요~',
+  '배고파요! 빨리 계산해 주세요!',
+  '시우 편의점이 제일 친절하대요!',
+  '안녕하세요, 바코드 찍어주세요!',
+  '맛있는 거 골랐어요! 얼마인가요?'
+];
+
+const UPGRADES = [
+  { id: 'coffee', icon: '☕', name: '원두 커피머신', desc: '손님당 알바비 +100원 보너스', cost: 1500 },
+  { id: 'ice',    icon: '🍦', name: '아이스크림 냉동고', desc: '달콤한 아이스크림 신메뉴 추가!', cost: 2500 },
+  { id: 'cat',    icon: '🐱', name: '복 고양이 (마네키네코)', desc: '연속 성공 보너스 2배!', cost: 4000 },
+  { id: 'gold',   icon: '👑', name: '황금빛 프리미엄 간판', desc: '시우 편의점이 황금 간판으로 변신!', cost: 6500 }
+];
+
+const CUSTOMERS_PER_DAY = 8;
+
+// 저장 상태 (localStorage)
+let state = loadState();
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('siwoo_mart_v1'));
+    if (saved && typeof saved.wage === 'number') return saved;
+  } catch (e) {}
+  return { day: 1, wage: 0, totalServed: 0, owned: [] };
+}
+function saveState() {
+  try { localStorage.setItem('siwoo_mart_v1', JSON.stringify(state)); } catch (e) {}
+}
+
+let level = 1;
+let soundOn = true;
+let customerIdx = 1;
+let daySales = 0;
+let dayWageEarned = 0;
+let dayFirstTry = 0;
+let combo = 0;
+
+let curQ = null;
+let scannedCounts = [];
+let drawerOpen = false;
+let tray = [];
+let hadWrong = false;
+let locked = false;
+
+// ================= Web Audio API 리얼 편의점 효과음 =================
+let actx = null;
+function getCtx() {
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function playTone(freq, dur, type = 'sine', vol = 0.14, delay = 0) {
+  if (!soundOn) return;
+  try {
+    const ctx = getCtx();
+    const t = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur);
+  } catch (e) {}
+}
+function playNoise(dur, filterFreq, vol = 0.12, delay = 0) {
+  if (!soundOn) return;
+  try {
+    const ctx = getCtx();
+    const bufLen = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.frequency.value = filterFreq;
+    const g = ctx.createGain();
+    const t = ctx.currentTime + delay;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(flt);
+    flt.connect(g);
+    g.connect(ctx.destination);
+    src.start(t);
+  } catch (e) {}
+}
+
+// 1) 편의점 자동문 차임벨 (딩-동~)
+function sfxDoor() {
+  playTone(740, 0.24, 'sine', 0.12, 0);
+  playTone(1480, 0.18, 'sine', 0.04, 0);
+  playTone(587.3, 0.42, 'sine', 0.13, 0.19);
+  playTone(1174.6, 0.3, 'sine', 0.04, 0.19);
+}
+// 2) 바코드 스캐너 "삑!"
+function sfxScan() {
+  playTone(2650, 0.068, 'square', 0.09, 0);
+}
+// 3) 돈통 열림 "철컥! 딸랑!"
+function sfxDrawerOpen() {
+  playNoise(0.09, 600, 0.22, 0);
+  playTone(160, 0.08, 'triangle', 0.18, 0.02);
+  playTone(2093, 0.28, 'sine', 0.12, 0.08);
+  playTone(3136, 0.22, 'sine', 0.05, 0.08);
+}
+// 4) 돈통 닫힘 "철컥!"
+function sfxDrawerClose() {
+  playNoise(0.08, 450, 0.2, 0);
+  playTone(130, 0.09, 'triangle', 0.16, 0.01);
+}
+// 5) 지폐 꺼내기 "사각!"
+function sfxBill() {
+  playNoise(0.085, 2200, 0.18, 0);
+  playNoise(0.05, 3600, 0.1, 0.04);
+}
+// 6) 동전 꺼내기 "짤랑!" (동전 크기별 음높이 다르게!)
+function sfxCoin(val) {
+  const map = { 500: 1450, 100: 1850, 50: 2200, 10: 2600 };
+  const f = map[val] || 1800;
+  playTone(f, 0.09, 'triangle', 0.13, 0);
+  playTone(f * 1.48, 0.12, 'sine', 0.09, 0.035);
+}
+// 7) 정산 성공
+function sfxSuccess() {
+  playTone(523.2, 0.1, 'sine', 0.13, 0);
+  playTone(659.2, 0.1, 'sine', 0.13, 0.08);
+  playTone(784.0, 0.12, 'sine', 0.14, 0.16);
+  playTone(1046.5, 0.26, 'sine', 0.14, 0.24);
+}
+// 8) 오답
+function sfxWrong() {
+  playTone(250, 0.14, 'sawtooth', 0.09, 0);
+  playTone(200, 0.2, 'sawtooth', 0.09, 0.12);
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+}
+function fmt(n) { return n.toLocaleString('ko-KR') + '원'; }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function randInt(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+
+function getItemPool() {
+  const list = [...ITEMS_BASE];
+  if (state.owned.includes('ice')) {
+    list.push({ icon: '🍦', name: '소프트콘' }, { icon: '🍧', name: '딸기빙수' });
+  }
+  if (state.owned.includes('coffee')) {
+    list.push({ icon: '☕', name: '아이스커피' });
+  }
+  return list;
+}
+
+function getRankName() {
+  const n = state.totalServed;
+  if (n >= 50) return '👑 전설 사장님';
+  if (n >= 30) return '⭐ 점장님';
+  if (n >= 16) return '🎖️ 베테랑 알바';
+  if (n >= 8)  return '😊 정직원';
+  return '🌱 초보 알바';
+}
+
+function renderStoreUpgrades() {
+  const isGold = state.owned.includes('gold');
+  document.getElementById('awning').className = isGold ? 'awning gold' : 'awning';
+  document.getElementById('storeName').className = isGold ? 'store-name gold' : 'store-name';
+  document.getElementById('rankTag').textContent = getRankName();
+  document.getElementById('wagePill').textContent = `💰 ${fmt(state.wage)}`;
+
+  const chips = ['<span class="deco-chip">🧃 음료 냉장고</span>'];
+  if (state.owned.includes('coffee')) chips.push('<span class="deco-chip">☕ 커피머신</span>');
+  if (state.owned.includes('ice'))    chips.push('<span class="deco-chip">🍦 아이스크림</span>');
+  if (state.owned.includes('cat'))    chips.push('<span class="deco-chip">🐱 복고양이</span>');
+  if (state.owned.includes('gold'))   chips.push('<span class="deco-chip">👑 황금간판</span>');
+  document.getElementById('decoBar').innerHTML = chips.join('');
+}
+
+// ================= 문제 생성 (시우 약점 완벽 연동) =================
+function generateCustomer() {
+  const pool = getItemPool();
+  const avatar = pick(AVATARS);
+  const greeting = pick(GREETINGS);
+
+  if (level === 1) {
+    // 1단계: 물건 1개, 50원/100원 단위, 500원 또는 1,000원 지불
+    const item = pick(pool);
+    const paid = Math.random() < 0.35 ? 500 : 1000;
+    const price = paid === 500 ? randInt(3, 8) * 50 : randInt(4, 18) * 50;
+    return {
+      avatar, greeting,
+      items: [{ ...item, price, qty: 1 }],
+      total: price,
+      paid,
+      change: paid - price,
+      hintText: `${paid}원에서 ${price}원을 빼 보세요!`
+    };
+  }
+
+  if (level === 2) {
+    // 2단계: 3자리-2자리 & 0 받아내림 집중! (10원 단위 포함)
+    const r = Math.random();
+    if (r < 0.35) {
+      // 진짜 3자리 - 2자리! (300~800원 내고, 30~90원짜리 구매)
+      const item = pick(pool);
+      const paid = pick([300, 400, 500, 600, 700, 800]);
+      const price = randInt(3, 9) * 10;
+      return {
+        avatar, greeting,
+        items: [{ icon: item.icon, name: '미니 ' + item.name, price, qty: 1 }],
+        total: price,
+        paid,
+        change: paid - price,
+        hintText: `3자리 - 2자리! 오른쪽 끝(일의 자리)을 맞춰 빼세요!`
+      };
+    } else if (r < 0.72) {
+      // 500원/1,000원 0 받아내림 (10원 단위)
+      const item = pick(pool);
+      const paid = Math.random() < 0.4 ? 500 : 1000;
+      let price = paid === 500 ? randInt(12, 46) * 10 : randInt(21, 93) * 10;
+      if (price % 100 === 0) price += 30;
+      return {
+        avatar, greeting,
+        items: [{ ...item, price, qty: 1 }],
+        total: price,
+        paid,
+        change: paid - price,
+        hintText: `0이 있는 받아내림! 앞자리에서 10을 빌려오세요!`
+      };
+    } else {
+      // 물건 2개 바코드 찍고 합산 -> 1,000원 거스름돈
+      const it1 = pick(pool);
+      let it2 = pick(pool);
+      while (it2.name === it1.name) it2 = pick(pool);
+      const p1 = randInt(14, 48) * 10;
+      const p2 = randInt(12, 38) * 10;
+      const total = p1 + p2;
+      const paid = 1000;
+      return {
+        avatar, greeting,
+        items: [
+          { ...it1, price: p1, qty: 1 },
+          { ...it2, price: p2, qty: 1 }
+        ],
+        total,
+        paid,
+        change: paid - total,
+        hintText: `합계 ${total}원! 1000 - ${total}을 세로셈으로 빼 보세요!`
+      };
+    }
+  }
+
+  // 3단계: 곱셈 + 큰돈 거스름돈 (2,000원 / 5,000원)
+  const item = pick(pool);
+  const qty = randInt(2, 4);
+  const unit = randInt(3, 9) * 100 + (Math.random() < 0.5 ? 50 : 0);
+  const total = unit * qty;
+  const paid = total < 2000 ? 2000 : 5000;
+  return {
+    avatar, greeting,
+    items: [{ ...item, price: unit, qty }],
+    total,
+    paid,
+    change: paid - total,
+    hintText: `${unit} × ${qty} = ${total}원! 이제 ${paid} - ${total}을 계산하세요!`
+  };
+}
+
+function loadNextCustomer(playDoorSfx = true) {
+  locked = false;
+  hadWrong = false;
+  drawerOpen = false;
+  tray = [];
+  curQ = generateCustomer();
+  scannedCounts = curQ.items.map(() => 0);
+
+  if (playDoorSfx) sfxDoor();
+
+  document.getElementById('dayText').textContent = `DAY ${state.day} · 손님 ${customerIdx}/${CUSTOMERS_PER_DAY}`;
+  document.getElementById('posClock').textContent = `DAY ${state.day}`;
+  const cb = document.getElementById('comboBadge');
+  if (combo >= 2) {
+    cb.textContent = `🔥 ${combo}연속!`;
+    cb.classList.add('show');
+  } else {
+    cb.classList.remove('show');
+  }
+
+  const av = document.getElementById('avatar');
+  av.textContent = curQ.avatar;
+  av.classList.remove('enter');
+  void av.offsetWidth;
+  av.classList.add('enter');
+
+  document.getElementById('speech').textContent = curQ.greeting;
+  document.getElementById('stepBanner').textContent = '1단계: 물건을 눌러 바코드를 찍으세요!';
+
+  document.getElementById('paidZone').classList.remove('ready');
+  document.getElementById('paidVal').textContent = '스캔 대기';
+  document.getElementById('toast').className = 'toast';
+  document.getElementById('hintDrawer').className = 'hint-drawer';
+  document.getElementById('giveBtn').disabled = true;
+
+  setDrawerState(false);
+  renderItems();
+  renderPOS();
+  renderTray();
+}
+
+function renderItems() {
+  const zone = document.getElementById('itemsZone');
+  zone.innerHTML = curQ.items.map((it, i) => {
+    const cnt = scannedCounts[i];
+    const done = cnt >= it.qty;
+    const qtyTxt = it.qty > 1 ? ` × ${it.qty}개` : '';
+    const badgeTxt = done
+      ? '스캔 완료 ✓'
+      : (it.qty > 1 ? `바코드 찍기 (${cnt}/${it.qty})` : '바코드 찍기!');
+    const codeNum = `880${1000 + (it.price % 899)}${10 + i}`;
+    return `<div class="scan-item ${done ? 'scanned' : ''}" id="sitem-${i}" onclick="scanItem(${i})">
+      <span class="tag-scan">${badgeTxt}</span>
+      <div class="scan-item-top">
+        <span class="ic">${it.icon}</span>
+        <div class="meta">
+          <div class="nm">${it.name}${qtyTxt}</div>
+          <div class="pr">${fmt(it.price)}${it.qty > 1 ? '씩' : ''}</div>
+        </div>
+      </div>
+      <div class="barcode-strip" id="bstrip-${i}">
+        <div class="barcode-bars"></div>
+        <div class="barcode-num">${codeNum}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function scanItem(idx) {
+  const item = curQ.items[idx];
+  if (locked || scannedCounts[idx] >= item.qty) return;
+  scannedCounts[idx]++;
+  sfxScan();
+
+  // 빨간 레이저 스캔 빔 + "삑!" 팝업 이펙트
+  const el = document.getElementById(`sitem-${idx}`);
+  const bstrip = document.getElementById(`bstrip-${idx}`);
+  if (el) {
+    const fl = document.createElement('div');
+    fl.className = 'laser-flash';
+    el.appendChild(fl);
+    const pop = document.createElement('div');
+    pop.className = 'beep-pop';
+    pop.textContent = '삑!';
+    el.appendChild(pop);
+  }
+  if (bstrip) {
+    const beam = document.createElement('div');
+    beam.className = 'laser-beam';
+    bstrip.appendChild(beam);
+  }
+
+  setTimeout(() => {
+    renderItems();
+    renderPOS();
+    const allDone = curQ.items.every((it, i) => scannedCounts[i] >= it.qty);
+    if (allDone) {
+      openDrawerStep();
+    }
+  }, 220);
+}
+
+function openDrawerStep() {
+  drawerOpen = true;
+  sfxDrawerOpen();
+  document.getElementById('paidZone').classList.add('ready');
+  document.getElementById('paidVal').textContent = fmt(curQ.paid);
+  document.getElementById('speech').textContent = `여기 ${fmt(curQ.paid)} 드릴게요! 거스름돈 주세요~`;
+  document.getElementById('stepBanner').textContent = '2단계: 돈통에서 거스름돈을 꺼내 주세요!';
+  document.getElementById('giveBtn').disabled = false;
+  setDrawerState(true);
+  renderTray();
+}
+
+function setDrawerState(open) {
+  const led = document.getElementById('drawerLed');
+  const st = document.getElementById('drawerStatus');
+  const inner = document.getElementById('drawerInner');
+  if (open) {
+    led.classList.add('open');
+    st.textContent = '🔓 금전함 열림 · 지폐/동전을 눌러 꺼내세요!';
+    inner.classList.remove('locked');
+  } else {
+    led.classList.remove('open');
+    st.textContent = '🔒 금전함 닫힘 (물건 바코드 먼저 스캔)';
+    inner.classList.add('locked');
+  }
+}
+
+function renderPOS() {
+  const lines = document.getElementById('posLines');
+  let sum = 0;
+  const html = [];
+  curQ.items.forEach((it, i) => {
+    const cnt = scannedCounts[i];
+    if (cnt > 0) {
+      const sub = it.price * cnt;
+      sum += sub;
+      const label = it.qty > 1 ? `${it.name} (${it.price}×${cnt})` : it.name;
+      html.push(`<div class="pos-line"><span>${label}</span><span>${fmt(sub)}</span></div>`);
+    }
+  });
+  lines.innerHTML = html.length ? html.join('') : '<div style="color:#64748b">물건 바코드를 눌러 찍으세요...</div>';
+  document.getElementById('posTotal').textContent = fmt(sum);
+}
+
+function takeMoney(val) {
+  if (locked || !drawerOpen) return;
+  tray.push(val);
+  if (val >= 1000) sfxBill();
+  else sfxCoin(val);
+  renderTray();
+}
+
+function removeFromTray(idx) {
+  if (locked || !drawerOpen) return;
+  const val = tray[idx];
+  tray.splice(idx, 1);
+  if (val >= 1000) sfxBill();
+  else sfxCoin(val);
+  renderTray();
+}
+
+function clearTray() {
+  if (locked || !drawerOpen) return;
+  tray = [];
+  renderTray();
+}
+
+function renderTray() {
+  const sum = tray.reduce((a, b) => a + b, 0);
+  document.getElementById('traySum').textContent = fmt(sum);
+  const box = document.getElementById('trayChips');
+  if (!drawerOpen) {
+    box.innerHTML = '<span class="tray-hint">바코드를 다 찍으면 돈통이 열려요</span>';
+    return;
+  }
+  if (tray.length === 0) {
+    box.innerHTML = '<span class="tray-hint">아래 돈통에서 지폐·동전을 꺼내세요</span>';
+    return;
+  }
+  const map = { 5000: 'b5000', 1000: 'b1000', 500: 'c500', 100: 'c100', 50: 'c50', 10: 'c10' };
+  box.innerHTML = tray.map((v, i) =>
+    `<span class="t-chip ${map[v]}" onclick="removeFromTray(${i})">${v.toLocaleString()} ×</span>`
+  ).join('');
+}
+
+function toggleHint() {
+  const hd = document.getElementById('hintDrawer');
+  if (hd.classList.contains('show')) {
+    hd.classList.remove('show');
+    return;
+  }
+  if (!drawerOpen) {
+    hd.innerHTML = '<strong>💡 먼저 카운터 위의 물건을 눌러 바코드를 찍어주세요!</strong>';
+    hd.classList.add('show');
+    return;
+  }
+  const p1 = String(curQ.paid).padStart(4, ' ').replace(/ /g, '&nbsp;');
+  const p2 = String(curQ.total).padStart(4, ' ').replace(/ /g, '&nbsp;');
+  hd.innerHTML = `
+    <div style="font-size:13px;font-weight:800">💡 ${curQ.hintText}</div>
+    <div class="vert-math">
+      <div>&nbsp;&nbsp;${p1}</div>
+      <div>- ${p2}</div>
+      <div class="bar">?</div>
+    </div>
+  `;
+  hd.classList.add('show');
+}
+
+function giveChange() {
+  if (locked || !drawerOpen) return;
+  const sum = tray.reduce((a, b) => a + b, 0);
+  const toast = document.getElementById('toast');
+
+  if (sum === curQ.change) {
+    locked = true;
+    sfxDrawerClose();
+    setTimeout(sfxSuccess, 100);
+    setDrawerState(false);
+
+    // 알바비 + 콤보 보너스 계산
+    if (!hadWrong) {
+      dayFirstTry++;
+      combo++;
+    } else {
+      combo = 0;
+    }
+    const baseReward = level === 1 ? 200 : level === 2 ? 300 : 400;
+    const coffeeBonus = state.owned.includes('coffee') ? 100 : 0;
+    const comboMult = state.owned.includes('cat') ? 100 : 50;
+    const comboBonus = combo >= 2 ? combo * comboMult : 0;
+    const earned = baseReward + coffeeBonus + comboBonus;
+
+    daySales += curQ.total;
+    dayWageEarned += earned;
+    state.wage += earned;
+    state.totalServed++;
+    saveState();
+    renderStoreUpgrades();
+
+    document.getElementById('speech').textContent = '우와, 정확해요! 감사합니다~ 또 올게요! 😊';
+    toast.textContent = `정확해요! 거스름돈 ${fmt(curQ.change)} 완료! (알바비 +${fmt(earned)}) 👏`;
+    toast.className = 'toast ok';
+
+    setTimeout(() => {
+      if (customerIdx < CUSTOMERS_PER_DAY) {
+        customerIdx++;
+        loadNextCustomer(true);
+      } else {
+        openDaySummary();
+      }
+    }, 1350);
+  } else {
+    hadWrong = true;
+    combo = 0;
+    sfxWrong();
+    const msg = sum < curQ.change
+      ? '어? 거스름돈이 조금 부족해요! 돈통에서 더 꺼내 주세요.'
+      : '어머! 거스름돈을 너무 많이 주셨어요! 접시에서 눌러 빼 보세요.';
+    document.getElementById('speech').textContent = msg;
+    toast.textContent = `다시 계산해 볼까요? (${sum < curQ.change ? '조금 더 필요' : '조금 너무 많음'})`;
+    toast.className = 'toast ng';
+  }
+}
+
+function openDaySummary() {
+  document.getElementById('dayEmoji').textContent = dayFirstTry >= 7 ? '🏆' : '🎉';
+  document.getElementById('dayTitle').textContent = `DAY ${state.day} 영업 마감!`;
+  document.getElementById('daySub').textContent = dayFirstTry >= 7
+    ? '완벽한 계산 실력! 최고 사장님이에요!'
+    : '오늘도 열심히 일했어요! 내일은 더 잘할 수 있어요!';
+  document.getElementById('mFirst').textContent = `${dayFirstTry} / ${CUSTOMERS_PER_DAY}`;
+  document.getElementById('mSales').textContent = fmt(daySales);
+  document.getElementById('mWage').textContent = `+${fmt(dayWageEarned)}`;
+  document.getElementById('dayModal').classList.add('show');
+}
+
+function nextDay() {
+  document.getElementById('dayModal').classList.remove('show');
+  state.day++;
+  saveState();
+  customerIdx = 1;
+  daySales = 0;
+  dayWageEarned = 0;
+  dayFirstTry = 0;
+  loadNextCustomer(true);
+}
+
+function closeDayOpenShop() {
+  document.getElementById('dayModal').classList.remove('show');
+  openShop();
+}
+
+function openShop() {
+  document.getElementById('shopWage').textContent = fmt(state.wage);
+  const list = document.getElementById('shopList');
+  list.innerHTML = UPGRADES.map(u => {
+    const owned = state.owned.includes(u.id);
+    const canBuy = !owned && state.wage >= u.cost;
+    return `<div class="shop-item">
+      <div>
+        <div class="info">${u.icon} ${u.name}</div>
+        <div class="desc">${u.desc}</div>
+      </div>
+      <button class="buy-btn ${owned ? 'owned' : ''}" ${owned || !canBuy ? 'disabled' : ''} onclick="buyUpgrade('${u.id}')">
+        ${owned ? '보유 중 ✓' : fmt(u.cost)}
+      </button>
+    </div>`;
+  }).join('');
+  document.getElementById('shopModal').classList.add('show');
+}
+
+function buyUpgrade(id) {
+  const u = UPGRADES.find(x => x.id === id);
+  if (!u || state.owned.includes(id) || state.wage < u.cost) return;
+  state.wage -= u.cost;
+  state.owned.push(id);
+  saveState();
+  sfxSuccess();
+  renderStoreUpgrades();
+  openShop();
+}
+
+function closeShop() {
+  document.getElementById('shopModal').classList.remove('show');
+  if (customerIdx >= CUSTOMERS_PER_DAY && locked) {
+    nextDay();
+  }
+}
+
+function setLevel(lvl) {
+  level = lvl;
+  document.querySelectorAll('.lvl-btn').forEach((b, i) => {
+    b.classList.toggle('active', i + 1 === lvl);
+  });
+  customerIdx = 1;
+  daySales = 0;
+  dayWageEarned = 0;
+  dayFirstTry = 0;
+  combo = 0;
+  loadNextCustomer(false);
+}
+
+// 초기 실행
+renderStoreUpgrades();
+loadNextCustomer(false);
+</script>
+</body>
+</html>
