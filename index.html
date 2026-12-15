@@ -110,18 +110,19 @@
   }
   .hud-speech {
     position: absolute;
-    top: 38px;
-    left: 10px;
-    max-width: 63%;
-    background: rgba(255, 255, 255, 0.96);
+    top: 36px;
+    left: 8px;
+    max-width: 39%;
+    background: rgba(255, 255, 255, 0.94);
     color: #0f172a;
-    font-size: 12.5px;
+    font-size: 11.5px;
     font-weight: 800;
-    padding: 6px 10px;
-    border-radius: 12px;
+    padding: 5px 8px;
+    border-radius: 10px;
     border: 2px solid #0f172a;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.22);
     pointer-events: none;
+    line-height: 1.3;
   }
   .hud-paid {
     position: absolute;
@@ -1082,8 +1083,8 @@ function initThree() {
   const posDisp = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.37), new THREE.MeshBasicMaterial({ map: posScreenTex }));
   posDisp.position.set(0, 0.38, 0.075);
   posGroup.add(posNeck, posBody, posDisp);
-  posGroup.position.set(-1.38, 1.12, 0.5);
-  posGroup.rotation.y = 0.42;
+  posGroup.position.set(-1.18, 1.12, 0.42);
+  posGroup.rotation.y = 0.36;
   scene.add(posGroup);
 
   // 카운터 옆 3D 핸드 바코드 스캐너! (물건 찍을 때 휙 기울어지며 빨간 레이저 발사!)
@@ -1206,14 +1207,17 @@ function buildCustomerMesh(c) {
   const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.02, 8, 16, Math.PI), new THREE.MeshStandardMaterial({ color: 0x991b1b }));
   mouth.rotation.z = Math.PI; mouth.position.set(0, -0.1, 0.335); headGroup.add(mouth);
 
-  // 헤어 & 액세서리
-  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.385, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.54), hairMat);
-  hairCap.position.y = 0.02; headGroup.add(hairCap);
+  // 헤어 & 액세서리 (이마·눈을 가리지 않게 뒤쪽으로 예쁘게!)
+  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.385, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.44), hairMat);
+  hairCap.position.set(0, 0.04, -0.02);
+  hairCap.rotation.x = -0.26;
+  headGroup.add(hairCap);
   if (c.style === 'boy') {
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.395, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.45), new THREE.MeshStandardMaterial({ color: c.cap, roughness: 0.38 }));
-    cap.position.y = 0.06;
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.04, 22, 1, false, -0.9, 1.8), new THREE.MeshStandardMaterial({ color: 0xb91c1c }));
-    brim.position.set(0, 0.14, 0.17);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.395, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.38), new THREE.MeshStandardMaterial({ color: c.cap, roughness: 0.38 }));
+    cap.position.set(0, 0.08, -0.01);
+    cap.rotation.x = -0.18;
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.035, 22, 1, false, -0.85, 1.7), new THREE.MeshStandardMaterial({ color: 0xb91c1c }));
+    brim.position.set(0, 0.19, 0.17);
     headGroup.add(cap, brim);
   } else if (c.style === 'girl') {
     [-0.37, 0.37].forEach(x => {
