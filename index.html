@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>시우 편의점 24시 · 3D 풀맵 타이쿤</title>
+<title>시우 편의점 24시 · 3D 실물 상품 타이쿤</title>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
@@ -37,12 +37,8 @@
     background: repeating-linear-gradient(90deg, #d97706 0px, #d97706 22px, #fbbf24 22px, #fbbf24 44px);
   }
   .topbar {
-    background: #0f172a;
-    padding: 8px 11px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
+    background: #0f172a; padding: 8px 11px;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
   }
   .brand-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .store-name { font-size: 16px; font-weight: 900; color: #38bdf8; letter-spacing: -0.4px; }
@@ -78,140 +74,62 @@
 
   /* ==================== 3D WEBGL FULL STORE VIEWPORT ==================== */
   .stage-3d-wrap {
-    position: relative;
-    width: 100%;
-    height: 360px;
-    background: #bae6fd;
-    overflow: hidden;
-    touch-action: none;
+    position: relative; width: 100%; height: 365px;
+    background: #bae6fd; overflow: hidden; touch-action: none;
   }
-  #threeCanvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-    cursor: grab;
-  }
+  #threeCanvas { width: 100%; height: 100%; display: block; cursor: grab; }
   #threeCanvas:active { cursor: grabbing; }
 
   .hud-step {
-    position: absolute;
-    top: 7px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(15, 23, 42, 0.88);
-    color: #fde047;
-    font-size: 11px;
-    font-weight: 800;
-    padding: 3.5px 11px;
-    border-radius: 999px;
-    border: 1.5px solid #38bdf8;
-    white-space: nowrap;
-    pointer-events: none;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+    position: absolute; top: 7px; left: 50%; transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.88); color: #fde047; font-size: 11px; font-weight: 800;
+    padding: 3.5px 11px; border-radius: 999px; border: 1.5px solid #38bdf8;
+    white-space: nowrap; pointer-events: none; box-shadow: 0 3px 10px rgba(0,0,0,0.4);
   }
-  /* 카메라 시점 전환 버튼 (카운터 / 매장 전체 / 시식존) */
   .cam-bar {
-    position: absolute;
-    top: 34px;
-    right: 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    z-index: 6;
+    position: absolute; top: 34px; right: 8px; display: flex; flex-direction: column; gap: 4px; z-index: 6;
   }
   .cam-btn {
-    background: rgba(15, 23, 42, 0.8);
-    color: #e2e8f0;
-    border: 1.5px solid #475569;
-    border-radius: 8px;
-    padding: 3px 7px;
-    font-size: 10px;
-    font-weight: 800;
-    cursor: pointer;
-    backdrop-filter: blur(4px);
+    background: rgba(15, 23, 42, 0.82); color: #e2e8f0; border: 1.5px solid #475569;
+    border-radius: 8px; padding: 3px 7px; font-size: 10px; font-weight: 800; cursor: pointer;
   }
   .cam-btn.active { background: #0284c7; color: #fff; border-color: #7dd3fc; }
   .drag-hint {
-    position: absolute;
-    bottom: 46px;
-    right: 8px;
-    background: rgba(15, 23, 42, 0.62);
-    color: #e2e8f0;
-    font-size: 9.5px;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 999px;
-    pointer-events: none;
+    position: absolute; bottom: 48px; right: 8px; background: rgba(15, 23, 42, 0.65);
+    color: #e2e8f0; font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; pointer-events: none;
   }
-
   .hud-speech {
-    position: absolute;
-    top: 34px;
-    left: 8px;
-    max-width: 39%;
-    background: rgba(255, 255, 255, 0.94);
-    color: #0f172a;
-    font-size: 11px;
-    font-weight: 800;
-    padding: 5px 8px;
-    border-radius: 10px;
-    border: 2px solid #0f172a;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.22);
-    pointer-events: none;
-    line-height: 1.3;
+    position: absolute; top: 34px; left: 8px; max-width: 39%;
+    background: rgba(255, 255, 255, 0.94); color: #0f172a; font-size: 11px; font-weight: 800;
+    padding: 5px 8px; border-radius: 10px; border: 2px solid #0f172a;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.22); pointer-events: none; line-height: 1.3;
   }
   .hud-paid {
-    position: absolute;
-    top: 114px;
-    right: 8px;
-    background: rgba(236, 253, 245, 0.96);
-    color: #065f46;
-    border: 2px solid #10b981;
-    border-radius: 10px;
-    padding: 4px 8px;
-    text-align: center;
-    min-width: 82px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.28);
-    pointer-events: none;
-    opacity: 0;
-    transform: scale(0.85);
-    transition: all 0.25s;
+    position: absolute; top: 116px; right: 8px; background: rgba(236, 253, 245, 0.96);
+    color: #065f46; border: 2px solid #10b981; border-radius: 10px; padding: 4px 8px;
+    text-align: center; min-width: 82px; box-shadow: 0 4px 10px rgba(0,0,0,0.28);
+    pointer-events: none; opacity: 0; transform: scale(0.85); transition: all 0.25s;
   }
   .hud-paid.show { opacity: 1; transform: scale(1); }
   .hud-paid .lbl { font-size: 9px; font-weight: 800; color: #047857; }
   .hud-paid .val { font-size: 15px; font-weight: 900; }
 
   .scan-hud-bar {
-    position: absolute;
-    bottom: 7px;
-    left: 8px;
-    right: 8px;
-    display: flex;
-    justify-content: center;
-    gap: 6px;
-    flex-wrap: wrap;
-    pointer-events: auto;
+    position: absolute; bottom: 7px; left: 8px; right: 8px;
+    display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; pointer-events: auto;
   }
   .scan-pill {
-    background: rgba(255,255,255,0.96);
-    color: #0f172a;
-    border: 2.5px solid #f59e0b;
-    border-radius: 10px;
-    padding: 4px 9px;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    cursor: pointer;
-    box-shadow: 0 3px 0 #d97706, 0 4px 10px rgba(0,0,0,0.35);
-    font-size: 11.5px;
-    font-weight: 800;
-    animation: pulseBtn 1.4s infinite;
+    background: rgba(255,255,255,0.96); color: #0f172a; border: 2.5px solid #f59e0b;
+    border-radius: 10px; padding: 4px 9px; display: inline-flex; align-items: center; gap: 5px;
+    cursor: pointer; box-shadow: 0 3px 0 #d97706, 0 4px 10px rgba(0,0,0,0.35);
+    font-size: 11.5px; font-weight: 800; animation: pulseBtn 1.4s infinite;
   }
   .scan-pill:active:not(.done) { transform: translateY(2px); }
   .scan-pill.done {
     border-color: #22c55e; background: rgba(240, 253, 244, 0.92);
     box-shadow: none; animation: none; cursor: default;
   }
+  .scan-pill img.thumb { width: 22px; height: 22px; border-radius: 4px; object-fit: cover; border: 1px solid #cbd5e1; }
   .scan-pill .bcode {
     display: inline-block; width: 22px; height: 12px;
     background: repeating-linear-gradient(90deg, #0f172a 0 2px, transparent 2px 3.5px, #0f172a 3.5px 5px, transparent 5px 7px);
@@ -261,13 +179,11 @@
   /* ==================== 3D 원근 철제 금전함 (클릭 오픈!) ==================== */
   .drawer-unit {
     background: linear-gradient(180deg, #27272a 0%, #18181b 100%);
-    padding: 7px 10px 10px;
-    perspective: 720px;
+    padding: 7px 10px 10px; perspective: 720px;
   }
   .drawer-bar {
     display: flex; justify-content: space-between; align-items: center;
-    background: #09090b; border: 1px solid #3f3f46; border-radius: 7px;
-    padding: 4px 9px; margin-bottom: 6px;
+    background: #09090b; border: 1px solid #3f3f46; border-radius: 7px; padding: 4px 9px; margin-bottom: 6px;
   }
   .drawer-lbl { font-size: 11px; font-weight: 800; color: #e4e4e7; display: flex; align-items: center; gap: 6px; }
   .led { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 6px #ef4444; }
@@ -276,23 +192,16 @@
     width: 16px; height: 16px; border-radius: 50%;
     background: radial-gradient(circle at 35% 35%, #d4d4d8, #71717a 70%, #3f3f46); position: relative;
   }
-  .keyhole::after {
-    content: ''; position: absolute; left: 50%; top: 3.5px; transform: translateX(-50%);
-    width: 2px; height: 8px; background: #18181b;
-  }
+  .keyhole::after { content: ''; position: absolute; left: 50%; top: 3.5px; transform: translateX(-50%); width: 2px; height: 8px; background: #18181b; }
 
   .drawer-closed-face {
     background: linear-gradient(180deg, #3f3f46 0%, #27272a 45%, #18181b 100%);
     border: 2.5px solid #52525b; border-bottom: 6px solid #09090b; border-radius: 10px;
     padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    cursor: pointer; box-shadow: inset 0 2px 0 rgba(255,255,255,0.14), 0 6px 12px rgba(0,0,0,0.45);
-    transition: all 0.2s;
+    cursor: pointer; box-shadow: inset 0 2px 0 rgba(255,255,255,0.14), 0 6px 12px rgba(0,0,0,0.45); transition: all 0.2s;
   }
   .drawer-closed-face.disabled { opacity: 0.55; cursor: not-allowed; }
-  .drawer-closed-face.ready {
-    border-color: #22c55e;
-    animation: pulseDrawer 1.2s infinite;
-  }
+  .drawer-closed-face.ready { border-color: #22c55e; animation: pulseDrawer 1.2s infinite; }
   .drawer-closed-face:active:not(.disabled) { transform: scale(0.98); }
   .drawer-closed-face.hidden { display: none; }
   .drawer-open-cta {
@@ -471,7 +380,6 @@
     <div class="hud-step" id="stepBanner">1단계: 3D 물건을 눌러 바코드를 찍으세요!</div>
     <div class="hud-speech" id="speech">안녕하세요! 이거 계산해 주세요~</div>
 
-    <!-- 카메라 시점 전환 버튼 -->
     <div class="cam-bar">
       <button class="cam-btn active" id="camBtn-counter" onclick="setCamMode('counter')">🎥 카운터</button>
       <button class="cam-btn" id="camBtn-wide" onclick="setCamMode('wide')">🏪 매장전체</button>
@@ -486,7 +394,7 @@
     <div class="scan-hud-bar" id="scanHudBar"></div>
   </div>
 
-  <!-- POS 모니터 + 거스름돈 접시 -->
+  <!-- POS 미니 바 + 거스름돈 접시 -->
   <div class="pos-strip">
     <div class="pos-mini">
       <div class="lines" id="posLines"><span style="color:#64748b">물건 바코드를 찍으세요...</span></div>
@@ -497,11 +405,11 @@
         <span class="lbl">거스름돈 트레이 (터치=빼기)</span>
         <span class="sum" id="traySum">0원</span>
       </div>
-      <div class="tray-chips" id="trayChips"><span style="font-size:10px;color:#93c5fd">스캔하면 돈통이 열려요</span></div>
+      <div class="tray-chips" id="trayChips"><span style="font-size:10px;color:#93c5fd">스캔 후 돈통을 열어주세요</span></div>
     </div>
   </div>
 
-  <!-- 진짜 3D 원근 철제 금전함 (클릭해서 철컥 오픈!) -->
+  <!-- 진짜 3D 원근 철제 금전함 -->
   <div class="drawer-unit">
     <div class="drawer-bar">
       <div class="drawer-lbl">
@@ -643,16 +551,37 @@
 </div>
 
 <script>
-// ==================== 게임 데이터 & 상태 ====================
-const ITEMS_BASE = [
-  { type: 'donut',   icon: '🍩', name: '도넛', color: 0xf472b6 },
-  { type: 'onigiri', icon: '🍙', name: '삼각김밥', color: 0xf8fafc },
-  { type: 'milk',    icon: '🥛', name: '초코우유', color: 0x92400e },
-  { type: 'juice',   icon: '🧃', name: '사과주스', color: 0xef4444 },
-  { type: 'cookie',  icon: '🍪', name: '초코쿠키', color: 0xd97706 },
-  { type: 'jelly',   icon: '🍬', name: '새콤젤리', color: 0xa855f7 },
-  { type: 'chips',   icon: '🍟', name: '감자과자', color: 0xfacc15 }
-];
+// ==================== 실제 한국 편의점 인기 상품 16종 카탈로그 ====================
+const PRODUCT_CATALOG = {
+  // 음료 냉장고 6종
+  cola:     { id: 'cola',     name: '코카콜라',       shape: 'can',     bg: '#dc2626', accent: '#ffffff', sub: 'ORIGINAL', label: 'Coca-Cola', textCol: '#fff', badge: '탄산' },
+  cider:    { id: 'cider',    name: '칠성사이다',     shape: 'can',     bg: '#16a34a', accent: '#fef08a', sub: 'CLEAR',    label: '칠성사이다', textCol: '#fff', badge: '★' },
+  pocari:   { id: 'pocari',   name: '포카리스웨트',   shape: 'can',     bg: '#0284c7', accent: '#ffffff', sub: 'ION DRINK',label: 'POCARI', textCol: '#fff', badge: '이온' },
+  banana:   { id: 'banana',   name: '바나나맛우유',   shape: 'jar',     bg: '#fef08a', accent: '#16a34a', sub: '1974',     label: '바나나우유', textCol: '#713f12', badge: '🍌' },
+  choco:    { id: 'choco',    name: '초코에몽',       shape: 'carton',  bg: '#38bdf8', accent: '#451a03', sub: '진한초코', label: '초코에몽', textCol: '#451a03', badge: '🍫' },
+  water:    { id: 'water',    name: '제주삼다수',     shape: 'bottle',  bg: '#e0f2fe', accent: '#0369a1', sub: '화산암반수',label: '삼다수', textCol: '#0369a1', badge: '💧' },
+
+  // 과자 · 스낵 6종
+  shrimp:   { id: 'shrimp',   name: '새우깡',         shape: 'bag',     bg: '#fef3c7', accent: '#dc2626', sub: '손이가요~',label: '새우깡', textCol: '#991b1b', badge: '🦐' },
+  pocachip: { id: 'pocachip', name: '포카칩',         shape: 'bag',     bg: '#2563eb', accent: '#fde047', sub: '생감자칩', label: '포카칩', textCol: '#fff', badge: '🥔' },
+  chocopie: { id: 'chocopie', name: '초코파이',       shape: 'box',     bg: '#dc2626', accent: '#451a03', sub: '情 오리지널',label: '초코파이', textCol: '#fff', badge: '情' },
+  honey:    { id: 'honey',    name: '허니버터칩',     shape: 'bag',     bg: '#facc15', accent: '#b45309', sub: '달콤짭짤', label: '허니버터', textCol: '#78350f', badge: '🍯' },
+  pringles: { id: 'pringles', name: '프링글스',       shape: 'tube',    bg: '#ef4444', accent: '#fde047', sub: 'ORIGINAL', label: 'PRINGLES', textCol: '#fff', badge: '👨' },
+  haribo:   { id: 'haribo',   name: '하리보 젤리',    shape: 'bag',     bg: '#fbbf24', accent: '#dc2626', sub: '골드베렌', label: 'HARIBO', textCol: '#b91c1c', badge: '🐻' },
+
+  // 라면 · 간편식 4종
+  shin:     { id: 'shin',     name: '신라면 큰사발',  shape: 'cup',     bg: '#dc2626', accent: '#0f172a', sub: '사나이 울리는', label: '辛 신라면', textCol: '#fff', badge: '辛' },
+  buldak:   { id: 'buldak',   name: '불닭볶음면',     shape: 'cup',     bg: '#18181b', accent: '#ef4444', sub: '화끈한 매운맛', label: '불닭볶음면', textCol: '#fde047', badge: '🔥' },
+  jjapa:    { id: 'jjapa',    name: '짜파게티',       shape: 'cup',     bg: '#65a30d', accent: '#78350f', sub: '일요일은~', label: '짜파게티', textCol: '#fff', badge: '🍜' },
+  samgak:   { id: 'samgak',   name: '참치마요 김밥',  shape: 'onigiri', bg: '#1e293b', accent: '#38bdf8', sub: '인기 1위', label: '참치마요', textCol: '#fff', badge: '🍙' },
+  worldcon: { id: 'worldcon', name: '월드콘',         shape: 'cone',    bg: '#dc2626', accent: '#fef08a', sub: '바닐라초코', label: '월드콘', textCol: '#fff', badge: '🍦' }
+};
+
+const SELLABLE_IDS_BASE = ['banana', 'cola', 'choco', 'shrimp', 'pocachip', 'chocopie', 'haribo', 'shin', 'buldak', 'samgak', 'pringles', 'honey'];
+const COOLER_IDS = ['cola', 'cider', 'pocari', 'banana', 'choco', 'water'];
+const SNACK_IDS  = ['shrimp', 'pocachip', 'chocopie', 'honey', 'pringles', 'haribo'];
+const RAMEN_IDS  = ['shin', 'buldak', 'jjapa', 'shin', 'buldak', 'jjapa'];
+
 const CUSTOMERS_3D = [
   { shirt: 0x2563eb, pants: 0x1e3a8a, skin: 0xffd3b0, hair: 0x1e293b, cap: 0xef4444, style: 'boy' },
   { shirt: 0xec4899, pants: 0x831843, skin: 0xffe0c6, hair: 0x451a03, ribbon: 0xfacc15, style: 'girl' },
@@ -663,13 +592,13 @@ const CUSTOMERS_3D = [
 ];
 const GREETINGS = [
   '안녕하세요! 이거 계산해 주세요~',
-  '배고파요! 바코드 찍어주세요!',
-  '시우 편의점이 제일 넓고 좋아요!',
-  '맛있는 거 골랐어요! 얼마인가요?'
+  '우와, 제가 좋아하는 거 다 있네요!',
+  '시우 편의점이 제일 맛있고 친절해요!',
+  '이거 바코드 찍어주세요!'
 ];
 const UPGRADES = [
-  { id: 'coffee', icon: '☕', name: '3D 원두 커피머신', desc: '카운터에 3D 커피머신 설치 + 알바비 +100원', cost: 1500 },
-  { id: 'ice',    icon: '🍦', name: '아이스크림 냉동고', desc: '매장에 냉동고 가동 + 소프트콘 신메뉴!', cost: 2500 },
+  { id: 'coffee', icon: '☕', name: '3D 원두 커피머신', desc: '카운터에 커피머신 설치 + 알바비 +100원', cost: 1500 },
+  { id: 'ice',    icon: '🍦', name: '아이스크림 냉동고', desc: '매장에 냉동고 가동 + 월드콘 신메뉴 추가!', cost: 2500 },
   { id: 'cat',    icon: '🐱', name: '3D 황금 복고양이', desc: '카운터에 황금 복고양이 + 콤보 보너스 2배', cost: 4000 },
   { id: 'gold',   icon: '👑', name: '황금빛 프리미엄 간판', desc: '매장 간판이 황금 에디션으로 업그레이드!', cost: 6500 }
 ];
@@ -734,8 +663,214 @@ function fmt(n) { return n.toLocaleString('ko-KR') + '원'; }
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 function randInt(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
 
-// ==================== CANVAS TEXTURES ====================
+// ==================== 실제 한국 편의점 상품 패키지 CANVAS 텍스처 엔진 ====================
 const texCache = {};
+const thumbCache = {};
+
+function createProductPackageCanvas(prod) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+
+  // 기본 배경 + 그라데이션 하이라이트 (비닐/캔 광택 느낌)
+  const bgGr = g.createLinearGradient(0, 0, 256, 256);
+  bgGr.addColorStop(0, prod.bg);
+  bgGr.addColorStop(1, prod.bg);
+  g.fillStyle = bgGr;
+  g.fillRect(0, 0, 256, 256);
+
+  // 상단·하단 브랜드 디자인 띠
+  g.fillStyle = prod.accent;
+  g.fillRect(0, 0, 256, 36);
+  g.fillRect(0, 214, 256, 42);
+
+  // 브랜드별 시그니처 디테일 그래픽!
+  if (prod.id === 'cola' || prod.id === 'pocari') {
+    // 물결 리본
+    g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 14;
+    g.beginPath(); g.moveTo(0, 170); g.bezierCurveTo(80, 120, 170, 210, 256, 150); g.stroke();
+  } else if (prod.id === 'cider') {
+    // 별 문양
+    g.fillStyle = '#fef08a'; g.font = 'bold 64px sans-serif'; g.textAlign = 'center';
+    g.fillText('★', 128, 92);
+  } else if (prod.id === 'shin') {
+    // 신라면 시그니처 붉은 원 + 검은 辛
+    g.fillStyle = '#0f172a'; g.fillRect(0, 185, 256, 71);
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(128, 102, 48, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#0f172a'; g.lineWidth = 6; g.stroke();
+    g.fillStyle = '#dc2626'; g.font = 'bold 58px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('辛', 128, 104);
+  } else if (prod.id === 'buldak') {
+    // 불닭 화염 배경
+    g.fillStyle = '#ef4444';
+    g.beginPath(); g.moveTo(0, 214); g.lineTo(40, 155); g.lineTo(85, 190); g.lineTo(130, 140); g.lineTo(180, 188); g.lineTo(220, 150); g.lineTo(256, 214); g.fill();
+  } else if (prod.id === 'banana') {
+    // 뚱바 흰 중앙 라벨
+    g.fillStyle = '#ffffff'; g.fillRect(16, 48, 224, 152);
+    g.strokeStyle = '#16a34a'; g.lineWidth = 5; g.strokeRect(16, 48, 224, 152);
+  } else if (prod.id === 'chocopie') {
+    // 초코파이 갈색 원형 파이 그림
+    g.fillStyle = '#451a03'; g.beginPath(); g.arc(128, 165, 38, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#fef3c7'; g.fillRect(94, 160, 68, 9);
+  } else if (prod.id === 'samgak') {
+    // 참치마요 파란 삼각김밥 라벨
+    g.fillStyle = '#ffffff'; g.fillRect(24, 48, 208, 148);
+    g.fillStyle = '#0284c7'; g.fillRect(24, 48, 208, 42);
+  } else {
+    // 원형 일러스트 뱃지
+    g.fillStyle = 'rgba(255,255,255,0.28)';
+    g.beginPath(); g.arc(128, 128, 66, 0, Math.PI * 2); g.fill();
+  }
+
+  // 아이콘 / 배지
+  if (prod.id !== 'shin') {
+    g.font = 'bold 46px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(prod.badge, 128, 86);
+  }
+
+  // 서브 문구
+  g.fillStyle = prod.id === 'samgak' ? '#ffffff' : prod.textCol;
+  g.font = 'bold 18px "Malgun Gothic", sans-serif'; g.textAlign = 'center';
+  g.fillText(prod.sub, 128, prod.id === 'samgak' ? 70 : 26);
+
+  // 메인 상품명 (굵고 큼직하게!)
+  const labelY = prod.id === 'shin' ? 174 : (prod.id === 'chocopie' ? 116 : 142);
+  g.font = '900 34px "Malgun Gothic", Arial, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  // 외곽선으로 가독성 극대화
+  g.lineWidth = 6;
+  g.strokeStyle = prod.textCol === '#fff' ? 'rgba(15,23,42,0.7)' : 'rgba(255,255,255,0.9)';
+  g.strokeText(prod.label, 128, labelY);
+  g.fillStyle = prod.id === 'samgak' ? '#0f172a' : prod.textCol;
+  g.fillText(prod.label, 128, labelY);
+
+  // 하단 리얼 미니 바코드
+  g.fillStyle = '#ffffff'; g.fillRect(74, 219, 108, 30);
+  g.fillStyle = '#0f172a';
+  let bx = 82;
+  [3,2,5,2,3,4,2,3,2,5,2,3,4,2,3,2].forEach((w, i) => { if (i % 2 === 0) g.fillRect(bx, 222, w, 20); bx += w + 2; });
+
+  // 대각선 포장지 하이라이트 광택
+  const shine = g.createLinearGradient(0, 0, 256, 0);
+  shine.addColorStop(0, 'rgba(255,255,255,0.22)');
+  shine.addColorStop(0.25, 'rgba(255,255,255,0.0)');
+  shine.addColorStop(0.7, 'rgba(255,255,255,0.14)');
+  shine.addColorStop(1, 'rgba(0,0,0,0.12)');
+  g.fillStyle = shine; g.fillRect(0, 0, 256, 256);
+
+  return c;
+}
+
+function getProductTexture(prodId) {
+  if (!texCache['prod_' + prodId]) {
+    const cv = createProductPackageCanvas(PRODUCT_CATALOG[prodId]);
+    const tx = new THREE.CanvasTexture(cv);
+    tx.colorSpace = THREE.SRGBColorSpace;
+    texCache['prod_' + prodId] = tx;
+    thumbCache[prodId] = cv.toDataURL('image/png');
+  }
+  return texCache['prod_' + prodId];
+}
+function getProductThumb(prodId) {
+  if (!thumbCache[prodId]) getProductTexture(prodId);
+  return thumbCache[prodId];
+}
+
+// 실물 3D 상품 모델 빌더 (카운터 스캔용 + 진열대 배치용 겸용!)
+const prodMatCache = {};
+function getProdMat(prodId) {
+  if (!prodMatCache[prodId]) {
+    const p = PRODUCT_CATALOG[prodId];
+    prodMatCache[prodId] = new THREE.MeshStandardMaterial({
+      map: getProductTexture(prodId),
+      roughness: p.shape === 'can' ? 0.25 : 0.42,
+      metalness: p.shape === 'can' ? 0.35 : 0.05
+    });
+  }
+  return prodMatCache[prodId];
+}
+
+function buildRealProductMesh(prodId, scale = 1.0, itemIdx = undefined) {
+  const p = PRODUCT_CATALOG[prodId];
+  const g = new THREE.Group();
+  if (itemIdx !== undefined) g.userData.itemIdx = itemIdx;
+  const mat = getProdMat(prodId);
+  const silverMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.75, roughness: 0.2 });
+
+  if (p.shape === 'can') {
+    // 알루미늄 음료 캔 (코카콜라/칠성사이다/포카리)
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.32, 18), [mat, silverMat, silverMat]);
+    body.position.y = 0.16; body.rotation.y = -Math.PI / 2;
+    g.add(body);
+  } else if (p.shape === 'jar') {
+    // 뚱바! 실제 항아리(단지) 곡선형 바나나맛우유!
+    const pts = [
+      new THREE.Vector2(0.08, 0), new THREE.Vector2(0.125, 0.09), new THREE.Vector2(0.13, 0.2),
+      new THREE.Vector2(0.095, 0.29), new THREE.Vector2(0.09, 0.33)
+    ];
+    const jar = new THREE.Mesh(new THREE.LatheGeometry(pts, 18), mat);
+    jar.rotation.y = -Math.PI / 2;
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.094, 0.096, 0.03, 18), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.3 }));
+    lid.position.y = 0.335;
+    g.add(jar, lid);
+  } else if (p.shape === 'bottle') {
+    // 삼다수 생수 페트병
+    const btm = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.34, 16), mat);
+    btm.position.y = 0.17; btm.rotation.y = -Math.PI / 2;
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.092, 0.09, 14), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.7 }));
+    neck.position.y = 0.38;
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 12), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
+    cap.position.y = 0.44;
+    g.add(btm, neck, cap);
+  } else if (p.shape === 'carton') {
+    // 초코에몽 사각 팩 + 빨대!
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 0.16), mat);
+    box.position.y = 0.15;
+    const straw = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.14, 8), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+    straw.position.set(0.05, 0.34, 0); straw.rotation.z = -0.25;
+    g.add(box, straw);
+  } else if (p.shape === 'cup') {
+    // 신라면 큰사발 / 불닭볶음면 / 짜파게티 컵라면 용기!
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.115, 0.25, 18), [mat, mat, silverMat]);
+    cup.position.y = 0.125; cup.rotation.y = -Math.PI / 2;
+    g.add(cup);
+  } else if (p.shape === 'tube') {
+    // 프링글스 원통
+    const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.38, 18), [mat, silverMat, silverMat]);
+    tube.position.y = 0.19; tube.rotation.y = -Math.PI / 2;
+    g.add(tube);
+  } else if (p.shape === 'onigiri') {
+    // 참치마요 삼각김밥
+    const tri = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.11, 3), mat);
+    tri.rotation.x = Math.PI / 2; tri.position.y = 0.15;
+    g.add(tri);
+  } else if (p.shape === 'cone') {
+    // 월드콘 아이스크림
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.32, 16), mat);
+    cone.rotation.x = Math.PI; cone.position.y = 0.17;
+    const cream = new THREE.Mesh(new THREE.SphereGeometry(0.105, 14, 14), new THREE.MeshStandardMaterial({ color: 0xfef9c3 }));
+    cream.position.y = 0.33;
+    g.add(cone, cream);
+  } else if (p.shape === 'box') {
+    // 초코파이 상자
+    const bx = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.14), mat);
+    bx.position.y = 0.12; g.add(bx);
+  } else {
+    // 빵빵한 과자봉지 (새우깡/포카칩/허니버터칩/하리보)
+    const bag = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.11), mat);
+    bag.position.y = 0.17;
+    const sealTop = new THREE.Mesh(new THREE.BoxGeometry(0.265, 0.025, 0.02), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+    sealTop.position.y = 0.35;
+    g.add(bag, sealTop);
+  }
+
+  g.scale.setScalar(scale);
+  if (itemIdx !== undefined) {
+    g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  }
+  return g;
+}
+
+// 매장 바닥·우드·간판·화폐 텍스처
 function makeTileTexture() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 256;
   const g = c.getContext('2d');
@@ -766,21 +901,8 @@ function makeSignTexture(text, bg, bar, fg = '#ffffff') {
   g.fillStyle = bg; g.fillRect(0, 0, 512, 128);
   g.fillStyle = bar; g.fillRect(0, 0, 512, 16); g.fillRect(0, 112, 512, 16);
   g.fillStyle = fg; g.font = 'bold 48px "Malgun Gothic", sans-serif';
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(text, 256, 66);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 66);
   return new THREE.CanvasTexture(c);
-}
-function makeBarcodeTexture() {
-  if (texCache.barcode) return texCache.barcode;
-  const c = document.createElement('canvas'); c.width = 128; c.height = 64;
-  const g = c.getContext('2d');
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 64);
-  g.fillStyle = '#0f172a';
-  let x = 10;
-  [4,2,6,2,3,5,2,4,2,6,3,2,5,3,4,2,6,2,4].forEach((w, i) => { if (i % 2 === 0) g.fillRect(x, 8, w, 38); x += w + 2; });
-  g.font = 'bold 11px monospace'; g.textAlign = 'center'; g.fillText('88012345', 64, 58);
-  texCache.barcode = new THREE.CanvasTexture(c);
-  return texCache.barcode;
 }
 function makeBillTexture(val) {
   const key = 'bill_' + val;
@@ -842,48 +964,42 @@ function update3DPosScreen(total) {
 
 // ==================== THREE.JS 풀맵 3D 편의점 엔진 ====================
 let scene, camera, renderer, raycaster;
-let camMode = 'counter'; // 'counter' | 'wide' | 'snack'
-let camYawOffset = 0, camPitchOffset = 0;
-let camTargetPos = new THREE.Vector3(0, 2.35, 2.95);
-let camTargetLook = new THREE.Vector3(0, 1.08, -1.2);
-let currentLook = new THREE.Vector3(0, 1.08, -1.2);
+let camMode = 'counter', camYawOffset = 0, camPitchOffset = 0;
+let camTargetPos = new THREE.Vector3(0, 2.38, 2.95);
+let camTargetLook = new THREE.Vector3(0, 1.12, -1.6);
+let currentLook = new THREE.Vector3(0, 1.12, -1.6);
 
 let doorLeft = null, doorRight = null, doorOpenAmt = 0, doorTargetOpen = 0;
 let signMesh = null, outdoorCar = null;
 let scannerGroup = null, scannerAnim = 0, laserCone = null;
 let customerGroup = null, customerAnim = { state: 'idle', t: 0, targetZ: -0.92 };
-let shoppers = []; // 매장 안에서 구경하며 돌아다니는 AI 손님들!
+let shoppers = [];
 let itemMeshes = [], paidMeshes = [], tray3DMeshes = [], flying3D = [], particles3D = [];
 let decoCoffee = null, decoCat = null, decoFreezer = null;
 let threeReady = false;
 
 function setCamMode(mode) {
-  camMode = mode;
-  camYawOffset = 0; camPitchOffset = 0;
+  camMode = mode; camYawOffset = 0; camPitchOffset = 0;
   document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
   const el = document.getElementById('camBtn-' + mode);
   if (el) el.classList.add('active');
   updateCamTargets();
 }
-
 function updateCamTargets() {
   if (camMode === 'wide') {
-    // 넓은 풀 3D 편의점 매장 전체 실내 광각 시점! (천장 아래 코너)
-    camTargetPos.set(4.6, 3.55, 2.1);
+    camTargetPos.set(4.5, 3.45, 2.0);
     camTargetLook.set(-1.1, 0.95, -5.2);
   } else if (camMode === 'snack') {
-    // 오른쪽 창가 시식코너 · 라면존 · 바깥 도로 구경 시점!
-    camTargetPos.set(0.9, 2.15, -1.6);
+    camTargetPos.set(0.8, 2.15, -1.6);
     camTargetLook.set(5.4, 1.15, -4.8);
   } else {
-    // 1인칭 알바생 카운터 정면 (뒤로 넓은 3D 매장 통로까지 시원하게 보임!)
     camTargetPos.set(0, 2.38, 2.95);
     camTargetLook.set(0, 1.12, -1.6);
   }
 }
 
 function buildFullConvenienceStore() {
-  // ===== 1. 넓은 매장 바닥 (13m x 13m) & 천장 LED 형광등 =====
+  // 1. 바닥 & 천장
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(14, 14),
     new THREE.MeshStandardMaterial({ map: makeTileTexture(), roughness: 0.42, metalness: 0.05 })
@@ -891,66 +1007,52 @@ function buildFullConvenienceStore() {
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -3.5); floor.receiveShadow = true;
   scene.add(floor);
 
-  // 바닥 대기선 발자국 (카운터 앞 파란 줄)
-  const waitLine = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.5, 0.12),
-    new THREE.MeshBasicMaterial({ color: 0x0284c7 })
-  );
-  waitLine.rotation.x = -Math.PI / 2; waitLine.position.set(0, 0.01, -1.25);
-  scene.add(waitLine);
+  const waitLine = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.12), new THREE.MeshBasicMaterial({ color: 0x0284c7 }));
+  waitLine.rotation.x = -Math.PI / 2; waitLine.position.set(0, 0.01, -1.25); scene.add(waitLine);
 
-  // 천장 + 밝은 편의점 LED 형광등 6줄 (FrontSide로 위에서는 시야 안 가림)
   const ceiling = new THREE.Mesh(
     new THREE.PlaneGeometry(13.5, 13.5),
     new THREE.MeshStandardMaterial({ color: 0xf1f5f9, side: THREE.FrontSide })
   );
-  ceiling.rotation.x = Math.PI / 2; ceiling.position.set(0, 4.2, -3.5);
-  scene.add(ceiling);
+  ceiling.rotation.x = Math.PI / 2; ceiling.position.set(0, 4.2, -3.5); scene.add(ceiling);
 
   const ledMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   [-3.2, 0, 3.2].forEach(lx => {
     [-1.2, -4.5, -7.6].forEach(lz => {
       const tube = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 0.24), ledMat);
-      tube.position.set(lx, 4.14, lz);
-      scene.add(tube);
+      tube.position.set(lx, 4.14, lz); scene.add(tube);
     });
   });
 
-  // ===== 2. 매장 사방 벽 + 유리 통창 + 정면 자동문 (z = -9.5) =====
+  // 2. 사방 벽 & 자동문 & 바깥 도로
   const wallMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
   const accentBlue = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.36, roughness: 0.08, metalness: 0.2 });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.34, roughness: 0.08, metalness: 0.2 });
   const frameMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.45 });
 
-  // 왼쪽 긴 벽 (x = -6.2)
   const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 4.3, 13.5), wallMat);
   leftWall.position.set(-6.2, 2.15, -3.2); scene.add(leftWall);
   const leftStripe = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 13.5), accentBlue);
   leftStripe.position.set(-6.18, 3.35, -3.2); scene.add(leftStripe);
 
-  // 오른쪽 긴 벽 (x = +6.2) — 아래 벽 + 위쪽 큰 통창 (바깥 도로·나무 보임!)
   const rightLow = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1.15, 13.5), wallMat);
   rightLow.position.set(6.2, 0.58, -3.2); scene.add(rightLow);
   const rightTop = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.9, 13.5), wallMat);
   rightTop.position.set(6.2, 3.8, -3.2); scene.add(rightTop);
   const rightGlass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.25, 12.8), glassMat);
   rightGlass.position.set(6.2, 2.25, -3.2); scene.add(rightGlass);
-  // 창문 기둥
   [-8.5, -5.0, -1.5, 2.0].forEach(wz => {
     const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.3, 0.16), frameMat);
     pillar.position.set(6.2, 2.25, wz); scene.add(pillar);
   });
 
-  // 정면 유리 통창 & 자동문 벽 (z = -9.4)
   const frontTop = new THREE.Mesh(new THREE.BoxGeometry(12.6, 1.45, 0.26), wallMat);
   frontTop.position.set(0, 3.55, -9.4); scene.add(frontTop);
-  // 좌우 유리 통창
   const frontGlassL = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.8, 0.08), glassMat);
   frontGlassL.position.set(-3.7, 1.4, -9.4); scene.add(frontGlassL);
   const frontGlassR = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.8, 0.08), glassMat);
   frontGlassR.position.set(3.7, 1.4, -9.4); scene.add(frontGlassR);
 
-  // 정면 자동문 (좌우 슬라이딩!)
   function makeSlidingDoor() {
     const dg = new THREE.Group();
     const gl = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.7, 0.06), glassMat); gl.position.y = 1.35;
@@ -961,15 +1063,13 @@ function buildFullConvenienceStore() {
   doorLeft = makeSlidingDoor(); doorLeft.position.set(-0.58, 0, -9.38); scene.add(doorLeft);
   doorRight = makeSlidingDoor(); doorRight.rotation.y = Math.PI; doorRight.position.set(0.58, 0, -9.38); scene.add(doorRight);
 
-  // 정면 상단 3D 발광 대형 간판 (SIWOO 24시 편의점)
   signMesh = new THREE.Mesh(
     new THREE.BoxGeometry(4.8, 0.85, 0.18),
     new THREE.MeshStandardMaterial({ map: makeSignTexture('SIWOO 24시 편의점', '#0369a1', '#38bdf8'), emissive: 0x0284c7, emissiveIntensity: 0.25 })
   );
-  signMesh.position.set(0, 3.45, -9.2);
-  scene.add(signMesh);
+  signMesh.position.set(0, 3.45, -9.2); scene.add(signMesh);
 
-  // ===== 3. 바깥 풍경 (도로 + 횡단보도 + 가로수 + 움직이는 3D 자동차!) =====
+  // 바깥 도로 + 가로수 + 자동차
   const outsideGround = new THREE.Mesh(new THREE.PlaneGeometry(34, 16), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
   outsideGround.rotation.x = -Math.PI / 2; outsideGround.position.set(0, -0.02, -16); scene.add(outsideGround);
   const road = new THREE.Mesh(new THREE.PlaneGeometry(34, 5.5), new THREE.MeshStandardMaterial({ color: 0x334155 }));
@@ -978,7 +1078,6 @@ function buildFullConvenienceStore() {
     const dash = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.18), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
     dash.rotation.x = -Math.PI / 2; dash.position.set(rx, 0.02, -14.2); scene.add(dash);
   }
-  // 바깥 가로수 4그루
   [-7.5, -3.2, 3.8, 8.2].forEach(tx => {
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.5, 10), new THREE.MeshStandardMaterial({ color: 0x78350f }));
     trunk.position.set(tx, 0.75, -11.2);
@@ -986,129 +1085,133 @@ function buildFullConvenienceStore() {
     leaves.position.set(tx, 2.05, -11.2);
     scene.add(trunk, leaves);
   });
-  // 바깥 도로를 지나다니는 귀여운 3D 자동차!
   outdoorCar = new THREE.Group();
   const carBody = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.75, 1.2), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 }));
   carBody.position.y = 0.55;
-  const carCabin = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.55, 1.05), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.15 }));
+  const carCabin = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.55, 1.05), new THREE.MeshStandardMaterial({ color: 0xe0f2fe }));
   carCabin.position.set(-0.1, 1.15, 0);
   outdoorCar.add(carBody, carCabin);
   [[-0.75,0.62],[0.75,0.62],[-0.75,-0.62],[0.75,-0.62]].forEach(([wx, wz]) => {
     const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.18, 14), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
     wh.rotation.x = Math.PI / 2; wh.position.set(wx, 0.28, wz); outdoorCar.add(wh);
   });
-  outdoorCar.position.set(-10, 0, -13.6);
-  scene.add(outdoorCar);
+  outdoorCar.position.set(-10, 0, -13.6); scene.add(outdoorCar);
 
-  // ===== 4. 왼쪽 벽: 대형 4도어 3D 음료 쿨러 냉장고 =====
-  const drinkCols = [0xef4444, 0xf97316, 0x22c55e, 0x3b82f6, 0xfacc15, 0xa855f7, 0xec4899, 0x06b6d4];
+  // ===== 3. 왼쪽 벽: 실제 코카콜라·칠성사이다·포카리·바나나우유·초코에몽·삼다수 4도어 냉장고! =====
   const coolerGroup = new THREE.Group();
   for (let u = 0; u < 4; u++) {
     const zPos = -2.0 - u * 1.85;
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.75, 2.7, 1.75), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.35 }));
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.78, 2.7, 1.75), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.35 }));
     body.position.set(-5.65, 1.35, zPos); coolerGroup.add(body);
     const backGlow = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.25, 1.55), new THREE.MeshBasicMaterial({ color: 0xe0f2fe }));
     backGlow.position.set(-5.45, 1.4, zPos); coolerGroup.add(backGlow);
     for (let row = 0; row < 4; row++) {
-      for (let col = 0; col < 5; col++) {
-        const can = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.08, 0.08, 0.27, 8),
-          new THREE.MeshStandardMaterial({ color: drinkCols[(u * 3 + row * 5 + col) % drinkCols.length], roughness: 0.3 })
-        );
-        can.position.set(-5.32, 0.56 + row * 0.5, zPos - 0.6 + col * 0.3);
-        coolerGroup.add(can);
+      const sh = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.03, 1.56), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));
+      sh.position.set(-5.36, 0.42 + row * 0.52, zPos); coolerGroup.add(sh);
+      const pid = COOLER_IDS[(u + row) % COOLER_IDS.length];
+      for (let col = 0; col < 4; col++) {
+        const prod = buildRealProductMesh(pid, 0.88);
+        prod.position.set(-5.34, 0.44 + row * 0.52, zPos - 0.52 + col * 0.35);
+        prod.rotation.y = Math.PI / 2; // 매장 안쪽(오른쪽)을 정면으로 향하게!
+        coolerGroup.add(prod);
       }
     }
     const door = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.3, 1.62), glassMat);
-    door.position.set(-5.18, 1.4, zPos); coolerGroup.add(door);
+    door.position.set(-5.14, 1.4, zPos); coolerGroup.add(door);
   }
-  // 냉장고 위 안내 사인 (DRINK · 음료)
   const drinkSign = new THREE.Mesh(
-    new THREE.BoxGeometry(0.12, 0.45, 3.2),
-    new THREE.MeshStandardMaterial({ map: makeSignTexture('🥤 시원한 음료 · 우유', '#0284c7', '#7dd3fc') })
+    new THREE.BoxGeometry(0.12, 0.45, 3.6),
+    new THREE.MeshStandardMaterial({ map: makeSignTexture('🥤 콜라 · 뚱바 · 초코에몽', '#0284c7', '#7dd3fc') })
   );
   drinkSign.position.set(-5.5, 2.95, -4.8); coolerGroup.add(drinkSign);
   scene.add(coolerGroup);
 
-  // ===== 5. 매장 중앙: 실제 편의점 통로 진열대 (곤돌라 2열!) =====
-  function makeGondola(x, zCenter, len, tagText, tagColor) {
+  // ===== 4. 매장 중앙 곤돌라 2열: 실제 한국 과자(새우깡·포카칩·초코파이·프링글스·하리보) & 라면(신라면·불닭·짜파게티) 진열! =====
+  function makeRealGondola(x, zCenter, len, prodList, tagText, tagColor) {
     const g = new THREE.Group();
-    const spine = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.75, len), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
-    spine.position.y = 0.88; spine.castShadow = true; g.add(spine);
-    const shelfCols = [0xf59e0b, 0xef4444, 0x10b981, 0x3b82f6, 0xec4899, 0xa855f7, 0xfacc15];
+    const spine = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.82, len), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+    spine.position.y = 0.91; spine.castShadow = true; g.add(spine);
     for (let row = 0; row < 3; row++) {
-      const sh = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.05, len), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-      sh.position.y = 0.42 + row * 0.48; sh.castShadow = true; g.add(sh);
-      const count = Math.floor(len / 0.48);
-      for (let side of [-0.3, 0.3]) {
+      const sh = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.05, len), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+      sh.position.y = 0.42 + row * 0.52; sh.castShadow = true; g.add(sh);
+      const count = Math.floor(len / 0.52);
+      for (let side of [-0.32, 0.32]) {
         for (let k = 0; k < count; k++) {
-          const item = new THREE.Mesh(
-            new THREE.BoxGeometry(0.24, 0.32, 0.3),
-            new THREE.MeshStandardMaterial({ color: shelfCols[(row * 5 + k + (side > 0 ? 2 : 0)) % shelfCols.length], roughness: 0.45 })
-          );
-          item.position.set(side, 0.6 + row * 0.48, -len / 2 + 0.32 + k * 0.46);
-          item.castShadow = true; g.add(item);
+          const pid = prodList[(row * 2 + k + (side > 0 ? 1 : 0)) % prodList.length];
+          const item = buildRealProductMesh(pid, 0.96);
+          item.position.set(side, 0.45 + row * 0.52, -len / 2 + 0.36 + k * 0.5);
+          item.rotation.y = side < 0 ? -Math.PI / 2 : Math.PI / 2;
+          g.add(item);
         }
       }
     }
-    // 진열대 상단 코너 표지판
+    // 카운터 쪽 앞면 엔드캡에도 인기 상품 3개 정면 진열!
+    for (let row = 0; row < 3; row++) {
+      const pid = prodList[row % prodList.length];
+      for (let ex of [-0.28, 0.28]) {
+        const frontItem = buildRealProductMesh(pid, 0.96);
+        frontItem.position.set(ex, 0.45 + row * 0.52, len / 2 - 0.12);
+        frontItem.rotation.y = 0; // 카운터 정면!
+        g.add(frontItem);
+      }
+    }
     const sign = new THREE.Mesh(
-      new THREE.BoxGeometry(1.0, 0.32, 0.08),
+      new THREE.BoxGeometry(1.1, 0.34, 0.08),
       new THREE.MeshStandardMaterial({ map: makeSignTexture(tagText, tagColor, '#fde047') })
     );
-    sign.position.set(0, 1.98, len / 2 - 0.1); g.add(sign);
+    sign.position.set(0, 2.04, len / 2 - 0.08); g.add(sign);
     g.position.set(x, 0, zCenter);
     scene.add(g);
   }
-  // 통로 1 (왼쪽 중앙): 과자·젤리 진열대
-  makeGondola(-2.45, -5.3, 3.8, '🍪 과자 · 젤리', '#d97706');
-  // 통로 2 (오른쪽 중앙): 컵라면·도시락 진열대
-  makeGondola(2.15, -5.3, 3.8, '🍜 컵라면 · 간식', '#dc2626');
+  makeRealGondola(-2.45, -5.3, 3.8, SNACK_IDS, '🍪 새우깡 · 포카칩 · 젤리', '#d97706');
+  makeRealGondola(2.15, -5.3, 3.8, RAMEN_IDS, '🍜 신라면 · 불닭 · 짜파게티', '#dc2626');
 
-  // ===== 6. 오른쪽 창가: 시식 바 테이블 + 스툴 의자 3개 + 전자레인지/온수기 =====
+  // ===== 5. 오른쪽 창가 시식 바 + 전자레인지/온수기 =====
   const barTable = new THREE.Mesh(
     new THREE.BoxGeometry(0.68, 0.08, 4.6),
     new THREE.MeshStandardMaterial({ map: makeWoodTexture(), roughness: 0.4 })
   );
   barTable.position.set(5.55, 1.05, -5.0); scene.add(barTable);
+  // 시식 바 위에 누가 먹는 중인 신라면 컵라면 하나 디테일!
+  const eatingCup = buildRealProductMesh('shin', 0.9);
+  eatingCup.position.set(5.45, 1.09, -4.8); scene.add(eatingCup);
+
   [-6.9, -5.0, -3.1].forEach(sz => {
     const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.04, 8), frameMat);
     leg.position.set(5.55, 0.52, sz); scene.add(leg);
-    // 높은 스툴 의자
     const stoolSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.07, 16), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
     stoolSeat.position.set(4.85, 0.68, sz);
     const stoolLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.18, 0.66, 10), frameMat);
     stoolLeg.position.set(4.85, 0.33, sz);
     scene.add(stoolSeat, stoolLeg);
   });
-  // 라면 코너 옆 전자레인지 & 온수기 다이
   const microStand = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.02, 1.6), new THREE.MeshStandardMaterial({ color: 0x334155 }));
   microStand.position.set(5.45, 0.51, -1.6); scene.add(microStand);
-  const microwave = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.38, 0.68), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }));
+  const microwave = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.38, 0.68), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
   microwave.position.set(5.45, 1.22, -1.9); scene.add(microwave);
   const microWin = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.24), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
   microWin.rotation.y = -Math.PI / 2; microWin.position.set(5.18, 1.22, -1.9); scene.add(microWin);
-  const hotWater = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.52, 0.42), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 }));
+  const hotWater = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.52, 0.42), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
   hotWater.position.set(5.45, 1.28, -1.15); scene.add(hotWater);
 
-  // 업그레이드용 3D 아이스크림 냉동고 (매장 좌측 앞)
+  // 업그레이드용 3D 아이스크림 냉동고 (월드콘 보임!)
   decoFreezer = new THREE.Group();
   const frBox = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.88, 0.85), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 }));
   frBox.position.y = 0.44;
-  const frLid = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.05, 0.78), glassMat);
-  frLid.position.y = 0.89;
-  decoFreezer.add(frBox, frLid);
-  decoFreezer.position.set(-4.1, 0, -2.1);
-  decoFreezer.visible = false;
+  const frLid = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.05, 0.78), glassMat); frLid.position.y = 0.89;
+  const wc1 = buildRealProductMesh('worldcon', 0.85); wc1.position.set(-0.3, 0.52, 0);
+  const wc2 = buildRealProductMesh('worldcon', 0.85); wc2.position.set(0.3, 0.52, 0);
+  decoFreezer.add(frBox, frLid, wc1, wc2);
+  decoFreezer.position.set(-4.1, 0, -2.1); decoFreezer.visible = false;
   scene.add(decoFreezer);
 
-  // ===== 7. 앞쪽 L자형 3D 원목 편의점 계산대 카운터 =====
+  // ===== 6. 앞쪽 3D 원목 편의점 계산대 카운터 =====
   const counterBase = new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.02, 1.48), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55 }));
   counterBase.position.set(0, 0.51, 0.35); counterBase.receiveShadow = true; scene.add(counterBase);
   const counterTop = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.12, 1.62), new THREE.MeshStandardMaterial({ map: makeWoodTexture(), roughness: 0.38 }));
   counterTop.position.set(0, 1.06, 0.35); counterTop.receiveShadow = true; counterTop.castShadow = true; scene.add(counterTop);
 
-  // 카운터 위 3D 거스름돈 파란 트레이
+  // 거스름돈 파란 트레이
   const trayGroup = new THREE.Group();
   const trayBase = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.035, 0.62), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.28 }));
   const rimMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.3 });
@@ -1116,11 +1219,10 @@ function buildFullConvenienceStore() {
   const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.055, 0.04), rimMat); r2.position.set(0, 0.02, -0.3);
   const r3 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.055, 0.62), rimMat); r3.position.set(-0.44, 0.02, 0);
   const r4 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.055, 0.62), rimMat); r4.position.set(0.44, 0.02, 0);
-  trayGroup.add(trayBase, r1, r2, r3, r4);
-  trayGroup.position.set(1.06, 1.135, 0.56);
+  trayGroup.add(trayBase, r1, r2, r3, r4); trayGroup.position.set(1.06, 1.135, 0.56);
   scene.add(trayGroup);
 
-  // 카운터 위 3D POS 모니터
+  // 3D POS 모니터
   posScreenCanvas = document.createElement('canvas'); posScreenCanvas.width = 256; posScreenCanvas.height = 160;
   posScreenCtx = posScreenCanvas.getContext('2d');
   posScreenTex = new THREE.CanvasTexture(posScreenCanvas);
@@ -1133,11 +1235,10 @@ function buildFullConvenienceStore() {
   posBody.position.y = 0.38; posBody.castShadow = true;
   const posDisp = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.37), new THREE.MeshBasicMaterial({ map: posScreenTex }));
   posDisp.position.set(0, 0.38, 0.075);
-  posGroup.add(posNeck, posBody, posDisp);
-  posGroup.position.set(-1.18, 1.12, 0.42); posGroup.rotation.y = 0.36;
+  posGroup.add(posNeck, posBody, posDisp); posGroup.position.set(-1.18, 1.12, 0.42); posGroup.rotation.y = 0.36;
   scene.add(posGroup);
 
-  // 3D 핸드 바코드 스캐너 + 빨간 레이저 원뿔 빔
+  // 3D 핸드 바코드 스캐너 + 빨간 레이저 빔
   scannerGroup = new THREE.Group();
   const scHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.26, 10), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
   scHandle.position.y = 0.13; scHandle.rotation.z = -0.25;
@@ -1158,39 +1259,23 @@ function buildFullConvenienceStore() {
   decoCoffee = new THREE.Group();
   const cmBody = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.62, 0.4), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.55, roughness: 0.28 }));
   cmBody.position.y = 0.31;
-  const cmRed = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.42), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
-  cmRed.position.y = 0.52;
-  const cmCup = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.055, 0.16, 12), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-  cmCup.position.set(0, 0.1, 0.15);
-  decoCoffee.add(cmBody, cmRed, cmCup);
-  decoCoffee.position.set(-2.1, 1.12, 0.05); decoCoffee.visible = false;
+  const cmRed = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.42), new THREE.MeshStandardMaterial({ color: 0xdc2626 })); cmRed.position.y = 0.52;
+  const cmCup = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.055, 0.16, 12), new THREE.MeshStandardMaterial({ color: 0xffffff })); cmCup.position.set(0, 0.1, 0.15);
+  decoCoffee.add(cmBody, cmRed, cmCup); decoCoffee.position.set(-2.1, 1.12, 0.05); decoCoffee.visible = false;
   scene.add(decoCoffee);
 
   decoCat = new THREE.Group();
-  const catBody = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.45, roughness: 0.22 }));
-  catBody.position.y = 0.17;
-  const catHead = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfde047, metalness: 0.4, roughness: 0.22 }));
-  catHead.position.y = 0.38;
-  const catPaw = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.1, 6, 8), new THREE.MeshStandardMaterial({ color: 0xfde047 }));
-  catPaw.position.set(0.14, 0.3, 0.08);
-  decoCat.add(catBody, catHead, catPaw);
-  decoCat.userData.paw = catPaw;
-  decoCat.position.set(1.82, 1.12, 0.12); decoCat.visible = false;
+  const catBody = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.45, roughness: 0.22 })); catBody.position.y = 0.17;
+  const catHead = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfde047, metalness: 0.4, roughness: 0.22 })); catHead.position.y = 0.38;
+  const catPaw = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.1, 6, 8), new THREE.MeshStandardMaterial({ color: 0xfde047 })); catPaw.position.set(0.14, 0.3, 0.08);
+  decoCat.add(catBody, catHead, catPaw); decoCat.userData.paw = catPaw; decoCat.position.set(1.82, 1.12, 0.12); decoCat.visible = false;
   scene.add(decoCat);
 
-  // ===== 8. 매장 안을 돌아다니는 AI 구경 손님 2명! =====
-  const waypointsA = [
-    new THREE.Vector3(-4.1, 0, -4.0), new THREE.Vector3(-4.1, 0, -6.8),
-    new THREE.Vector3(-1.2, 0, -7.8), new THREE.Vector3(-1.2, 0, -3.5)
-  ];
-  const waypointsB = [
-    new THREE.Vector3(3.6, 0, -3.6), new THREE.Vector3(3.6, 0, -7.2),
-    new THREE.Vector3(0.6, 0, -7.6), new THREE.Vector3(0.6, 0, -3.8)
-  ];
+  // AI 구경 손님 2명
+  const waypointsA = [ new THREE.Vector3(-4.1,0,-4.0), new THREE.Vector3(-4.1,0,-6.8), new THREE.Vector3(-1.2,0,-7.8), new THREE.Vector3(-1.2,0,-3.5) ];
+  const waypointsB = [ new THREE.Vector3(3.6,0,-3.6), new THREE.Vector3(3.6,0,-7.2), new THREE.Vector3(0.6,0,-7.6), new THREE.Vector3(0.6,0,-3.8) ];
   [ { c: CUSTOMERS_3D[1], wp: waypointsA }, { c: CUSTOMERS_3D[4], wp: waypointsB } ].forEach((cfg, idx) => {
-    const m = buildCustomerMesh(cfg.c);
-    m.position.copy(cfg.wp[0]);
-    scene.add(m);
+    const m = buildCustomerMesh(cfg.c); m.position.copy(cfg.wp[0]); scene.add(m);
     shoppers.push({ mesh: m, wp: cfg.wp, wi: 1, pause: idx * 2 });
   });
 }
@@ -1205,34 +1290,27 @@ function initThree() {
   scene.fog = new THREE.Fog(0xdbeafe, 14, 34);
 
   camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 50);
-  camera.position.copy(camTargetPos);
-  camera.lookAt(currentLook);
+  camera.position.copy(camTargetPos); camera.lookAt(currentLook);
 
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(wrap.clientWidth, wrap.clientHeight, false);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.06;
 
   raycaster = new THREE.Raycaster();
 
-  // 밝은 풀매장 조명
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.92));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.94));
   const dir = new THREE.DirectionalLight(0xfffbeb, 0.95);
   dir.position.set(4, 7, 4); dir.castShadow = true; dir.shadow.mapSize.set(1024, 1024);
   scene.add(dir);
-  const storeLight1 = new THREE.PointLight(0xffffff, 0.6, 14); storeLight1.position.set(0, 3.6, -4.5); scene.add(storeLight1);
-  const storeLight2 = new THREE.PointLight(0xe0f2fe, 0.5, 10); storeLight2.position.set(0, 2.8, 0.8); scene.add(storeLight2);
+  const storeLight1 = new THREE.PointLight(0xffffff, 0.65, 14); storeLight1.position.set(0, 3.6, -4.5); scene.add(storeLight1);
+  const storeLight2 = new THREE.PointLight(0xe0f2fe, 0.55, 10); storeLight2.position.set(0, 2.8, 0.8); scene.add(storeLight2);
 
   buildFullConvenienceStore();
 
-  // 손가락/마우스 드래그로 3D 매장 둘러보기 + 짧은 탭은 3D 물건 바코드 스캔!
   let dragging = false, moved = false, startX = 0, startY = 0;
-  canvas.addEventListener('pointerdown', (e) => {
-    dragging = true; moved = false; startX = e.clientX; startY = e.clientY;
-  });
+  canvas.addEventListener('pointerdown', (e) => { dragging = true; moved = false; startX = e.clientX; startY = e.clientY; });
   window.addEventListener('pointermove', (e) => {
     if (!dragging) return;
     const dx = e.clientX - startX, dy = e.clientY - startY;
@@ -1248,10 +1326,7 @@ function initThree() {
     dragging = false;
     if (!moved) {
       const rect = canvas.getBoundingClientRect();
-      const mouse = new THREE.Vector2(
-        ((e.clientX - rect.left) / rect.width) * 2 - 1,
-        -((e.clientY - rect.top) / rect.height) * 2 + 1
-      );
+      const mouse = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
       raycaster.setFromCamera(mouse, camera);
       const hits = raycaster.intersectObjects(itemMeshes, true);
       if (hits.length > 0) {
@@ -1261,7 +1336,6 @@ function initThree() {
       }
     }
   });
-
   window.addEventListener('resize', () => {
     if (!renderer) return;
     camera.aspect = wrap.clientWidth / wrap.clientHeight;
@@ -1273,7 +1347,6 @@ function initThree() {
   animateThree();
 }
 
-// 풀바디 3D 입체 손님
 function buildCustomerMesh(c) {
   const g = new THREE.Group();
   const skinMat = new THREE.MeshStandardMaterial({ color: c.skin, roughness: 0.42 });
@@ -1282,23 +1355,17 @@ function buildCustomerMesh(c) {
   const hairMat = new THREE.MeshStandardMaterial({ color: c.hair, roughness: 0.6 });
   const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 });
 
-  const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.42, 8, 12), pantsMat);
-  legL.position.set(-0.15, 0.32, 0); legL.castShadow = true;
-  const legR = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.42, 8, 12), pantsMat);
-  legR.position.set(0.15, 0.32, 0); legR.castShadow = true;
+  const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.42, 8, 12), pantsMat); legL.position.set(-0.15, 0.32, 0); legL.castShadow = true;
+  const legR = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.42, 8, 12), pantsMat); legR.position.set(0.15, 0.32, 0); legR.castShadow = true;
   g.add(legL, legR);
 
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.4, 0.78, 22), shirtMat);
-  torso.position.y = 0.98; torso.castShadow = true;
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.4, 0.78, 22), shirtMat); torso.position.y = 0.98; torso.castShadow = true;
   const collar = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.045, 8, 18), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-  collar.rotation.x = Math.PI / 2; collar.position.y = 1.36;
-  g.add(torso, collar);
+  collar.rotation.x = Math.PI / 2; collar.position.y = 1.36; g.add(torso, collar);
 
   const headGroup = new THREE.Group(); headGroup.position.y = 1.72;
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.37, 24, 24), skinMat); head.castShadow = true; headGroup.add(head);
-  [-0.36, 0.36].forEach(x => {
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), skinMat); ear.position.set(x, -0.02, 0); headGroup.add(ear);
-  });
+  [-0.36, 0.36].forEach(x => { const ear = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), skinMat); ear.position.set(x, -0.02, 0); headGroup.add(ear); });
   [-0.125, 0.125].forEach(x => {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 12), darkMat); eye.position.set(x, 0.03, 0.33); headGroup.add(eye);
     const glint = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff })); glint.position.set(x - 0.016, 0.05, 0.372); headGroup.add(glint);
@@ -1341,44 +1408,10 @@ function buildCustomerMesh(c) {
   const hR = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 10), skinMat); hR.position.y = -0.39;
   armR.add(aR, hR); g.add(armR);
 
-  // 계산 완료 시 손에 들 3D 편의점 비닐봉지 (초기 숨김)
   const bag = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.34, 0.16), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.4 }));
-  bag.position.set(0, -0.56, 0.05); bag.visible = false;
-  armL.add(bag);
+  bag.position.set(0, -0.56, 0.05); bag.visible = false; armL.add(bag);
 
   g.userData = { head: headGroup, armL, armR, legL, legR, bag };
-  return g;
-}
-
-function buildItemMesh(item, idx) {
-  const g = new THREE.Group(); g.userData.itemIdx = idx;
-  if (item.type === 'donut') {
-    const base = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.08, 14, 24), new THREE.MeshStandardMaterial({ color: 0xd99b52, roughness: 0.55 }));
-    base.rotation.x = Math.PI / 2; base.position.y = 0.085;
-    const icing = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.066, 12, 24), new THREE.MeshStandardMaterial({ color: item.color, roughness: 0.25 }));
-    icing.rotation.x = Math.PI / 2; icing.position.y = 0.115; g.add(base, icing);
-  } else if (item.type === 'onigiri') {
-    const rice = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.13, 3), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-    rice.rotation.x = Math.PI / 2; rice.position.y = 0.17;
-    const nori = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.15, 0.145), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-    nori.position.y = 0.085; g.add(rice, nori);
-  } else if (item.type === 'milk' || item.type === 'juice') {
-    const box = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.36, 0.23), new THREE.MeshStandardMaterial({ color: item.color, roughness: 0.38 }));
-    box.position.y = 0.18;
-    const top = new THREE.Mesh(new THREE.ConeGeometry(0.162, 0.13, 4), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-    top.rotation.y = Math.PI / 4; top.position.y = 0.42; g.add(box, top);
-  } else if (item.type === 'ice') {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.27, 14), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
-    cone.rotation.x = Math.PI; cone.position.y = 0.14;
-    const sc = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 14), new THREE.MeshStandardMaterial({ color: 0xfef08a }));
-    sc.position.y = 0.3; g.add(cone, sc);
-  } else {
-    const pack = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.32, 0.13), new THREE.MeshStandardMaterial({ color: item.color, roughness: 0.38 }));
-    pack.position.y = 0.16; g.add(pack);
-  }
-  const bcode = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.08), new THREE.MeshBasicMaterial({ map: makeBarcodeTexture() }));
-  bcode.position.set(0, 0.15, 0.135); g.add(bcode);
-  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return g;
 }
 
@@ -1406,8 +1439,7 @@ function spawn3DCustomerAndItems() {
   clearGroupList(itemMeshes); clearGroupList(paidMeshes); clearGroupList(tray3DMeshes);
 
   customerGroup = buildCustomerMesh(curQ.avatar);
-  customerGroup.position.set(0, 0, -5.2); // 매장 통로에서 걸어와 카운터 앞으로!
-  scene.add(customerGroup);
+  customerGroup.position.set(0, 0, -5.2); scene.add(customerGroup);
   customerAnim = { state: 'walkIn', t: 0, targetZ: -0.92 };
   doorTargetOpen = 1;
 
@@ -1415,8 +1447,8 @@ function spawn3DCustomerAndItems() {
 
   const n = curQ.items.length;
   curQ.items.forEach((it, i) => {
-    const m = buildItemMesh(it, i);
-    const x = n === 1 ? -0.12 : (i === 0 ? -0.42 : 0.2);
+    const m = buildRealProductMesh(it.id, 1.32, i);
+    const x = n === 1 ? -0.1 : (i === 0 ? -0.44 : 0.24);
     m.position.set(x, 1.12, 0.46); m.userData.baseY = 1.12;
     scene.add(m); itemMeshes.push(m);
   });
@@ -1427,9 +1459,8 @@ function spawn3DPaidMoney() {
   clearGroupList(paidMeshes);
   breakdownPaid(curQ.paid).forEach((v, i) => {
     const m = build3DMoneyMesh(v);
-    m.position.set(0.42 + (i % 2) * 0.12, 1.135 + i * 0.022, 0.16);
-    m.rotation.y = (i - 0.5) * 0.16;
-    scene.add(m); paidMeshes.push(m);
+    m.position.set(0.45 + (i % 2) * 0.12, 1.135 + i * 0.022, 0.16);
+    m.rotation.y = (i - 0.5) * 0.16; scene.add(m); paidMeshes.push(m);
   });
   if (customerGroup) customerAnim = { state: 'givePaid', t: 0, targetZ: -0.92 };
 }
@@ -1449,8 +1480,7 @@ function sync3DTrayMoney() {
   tray.forEach((v, i) => {
     const m = build3DMoneyMesh(v), col = i % 3, row = Math.floor(i / 3);
     m.position.set(0.84 + col * 0.21, 1.175 + row * 0.025, 0.48 + (row % 2) * 0.16);
-    m.rotation.y = (i * 0.25) % 0.8;
-    scene.add(m); tray3DMeshes.push(m);
+    m.rotation.y = (i * 0.25) % 0.8; scene.add(m); tray3DMeshes.push(m);
   });
 }
 function launch3DMoneyToCustomer() {
@@ -1470,7 +1500,6 @@ function animateThree() {
   requestAnimationFrame(animateThree);
   const now = performance.now() * 0.001;
 
-  // 카메라 + 드래그 둘러보기
   camera.position.lerp(camTargetPos, 0.07);
   const lookTarget = camTargetLook.clone();
   lookTarget.x += Math.sin(camYawOffset) * 4.2;
@@ -1478,48 +1507,29 @@ function animateThree() {
   currentLook.lerp(lookTarget, 0.1);
   camera.lookAt(currentLook);
 
-  // 바깥 도로 자동차 주행!
-  if (outdoorCar) {
-    outdoorCar.position.x += 0.055;
-    if (outdoorCar.position.x > 16) outdoorCar.position.x = -16;
-  }
+  if (outdoorCar) { outdoorCar.position.x += 0.055; if (outdoorCar.position.x > 16) outdoorCar.position.x = -16; }
 
-  // 유리 자동문 개폐
   doorOpenAmt += (doorTargetOpen - doorOpenAmt) * 0.08;
-  if (doorLeft && doorRight) {
-    doorLeft.position.x = -0.58 - doorOpenAmt * 0.95;
-    doorRight.position.x = 0.58 + doorOpenAmt * 0.95;
-  }
+  if (doorLeft && doorRight) { doorLeft.position.x = -0.58 - doorOpenAmt * 0.95; doorRight.position.x = 0.58 + doorOpenAmt * 0.95; }
 
-  // 매장 안 돌아다니는 AI 구경 손님들!
   shoppers.forEach((sh, idx) => {
     if (sh.pause > 0) {
       sh.pause -= 0.016;
-      sh.mesh.userData.armL.rotation.x *= 0.85;
-      sh.mesh.userData.armR.rotation.x *= 0.85;
-      sh.mesh.userData.legL.rotation.x *= 0.85;
-      sh.mesh.userData.legR.rotation.x *= 0.85;
+      sh.mesh.userData.armL.rotation.x *= 0.85; sh.mesh.userData.armR.rotation.x *= 0.85;
+      sh.mesh.userData.legL.rotation.x *= 0.85; sh.mesh.userData.legR.rotation.x *= 0.85;
       return;
     }
-    const target = sh.wp[sh.wi];
-    const dir = new THREE.Vector3().subVectors(target, sh.mesh.position);
-    const dist = dir.length();
-    if (dist < 0.15) {
-      sh.wi = (sh.wi + 1) % sh.wp.length;
-      sh.pause = 1.6 + Math.random() * 1.5;
-    } else {
-      dir.normalize();
-      sh.mesh.position.addScaledVector(dir, 0.022);
+    const target = sh.wp[sh.wi], dir = new THREE.Vector3().subVectors(target, sh.mesh.position);
+    if (dir.length() < 0.15) { sh.wi = (sh.wi + 1) % sh.wp.length; sh.pause = 1.6 + Math.random() * 1.5; }
+    else {
+      dir.normalize(); sh.mesh.position.addScaledVector(dir, 0.022);
       sh.mesh.rotation.y = Math.atan2(dir.x, dir.z);
       const w = Math.sin(now * 9 + idx * 2);
-      sh.mesh.userData.armL.rotation.x = w * 0.4;
-      sh.mesh.userData.armR.rotation.x = -w * 0.4;
-      sh.mesh.userData.legL.rotation.x = -w * 0.4;
-      sh.mesh.userData.legR.rotation.x = w * 0.4;
+      sh.mesh.userData.armL.rotation.x = w * 0.4; sh.mesh.userData.armR.rotation.x = -w * 0.4;
+      sh.mesh.userData.legL.rotation.x = -w * 0.4; sh.mesh.userData.legR.rotation.x = w * 0.4;
     }
   });
 
-  // 계산대 주 손님 애니메이션
   if (customerGroup) {
     customerAnim.t += 0.025;
     const { armL, armR, legL, legR, head, bag } = customerGroup.userData;
@@ -1527,27 +1537,21 @@ function animateThree() {
       customerGroup.position.z += (customerAnim.targetZ - customerGroup.position.z) * 0.085;
       const w = Math.sin(now * 14);
       customerGroup.position.y = Math.abs(w) * 0.06;
-      armL.rotation.x = w * 0.5; armR.rotation.x = -w * 0.5;
-      legL.rotation.x = -w * 0.45; legR.rotation.x = w * 0.45;
+      armL.rotation.x = w * 0.5; armR.rotation.x = -w * 0.5; legL.rotation.x = -w * 0.45; legR.rotation.x = w * 0.45;
       if (customerGroup.position.z > -3.5) doorTargetOpen = 0;
       if (Math.abs(customerGroup.position.z - customerAnim.targetZ) < 0.03) {
         customerGroup.position.z = customerAnim.targetZ; customerGroup.position.y = 0;
-        armL.rotation.x = armR.rotation.x = legL.rotation.x = legR.rotation.x = 0;
-        customerAnim.state = 'idle';
+        armL.rotation.x = armR.rotation.x = legL.rotation.x = legR.rotation.x = 0; customerAnim.state = 'idle';
       }
     } else if (customerAnim.state === 'idle') {
-      customerGroup.position.y = Math.sin(now * 2.6) * 0.02;
-      head.rotation.y = Math.sin(now * 1.4) * 0.09;
-      armL.rotation.x *= 0.85; armR.rotation.x *= 0.85;
-      armL.rotation.z *= 0.85; armR.rotation.z *= 0.85;
+      customerGroup.position.y = Math.sin(now * 2.6) * 0.02; head.rotation.y = Math.sin(now * 1.4) * 0.09;
+      armL.rotation.x *= 0.85; armR.rotation.x *= 0.85; armL.rotation.z *= 0.85; armR.rotation.z *= 0.85;
     } else if (customerAnim.state === 'givePaid') {
-      armR.rotation.x = -0.98;
-      if (customerAnim.t > 0.7) customerAnim.state = 'idle';
+      armR.rotation.x = -0.98; if (customerAnim.t > 0.7) customerAnim.state = 'idle';
     } else if (customerAnim.state === 'happy') {
       if (bag) bag.visible = true;
       customerGroup.position.y = Math.abs(Math.sin(now * 11)) * 0.22;
-      armL.rotation.x = -2.3; armL.rotation.z = 0.35;
-      armR.rotation.x = -2.3; armR.rotation.z = -0.35;
+      armL.rotation.x = -2.3; armL.rotation.z = 0.35; armR.rotation.x = -2.3; armR.rotation.z = -0.35;
       head.rotation.y = Math.sin(now * 8) * 0.18;
     } else if (customerAnim.state === 'confused') {
       head.rotation.y = Math.sin(now * 18) * 0.34;
@@ -1555,10 +1559,16 @@ function animateThree() {
     }
   }
 
+  // 카운터 위 3D 실물 상품: 패키지 앞면이 잘 보이게 좌우로 살짝 살랑살랑!
   itemMeshes.forEach((m, i) => {
     const done = curQ && scannedCounts[i] >= curQ.items[i].qty;
-    if (!done) { m.rotation.y = now * 1.15 + i; m.position.y = m.userData.baseY + Math.sin(now * 4 + i) * 0.026; }
-    else m.position.y = m.userData.baseY;
+    if (!done) {
+      m.rotation.y = Math.sin(now * 2.2 + i) * 0.35;
+      m.position.y = m.userData.baseY + Math.sin(now * 4 + i) * 0.022;
+    } else {
+      m.rotation.y *= 0.85;
+      m.position.y = m.userData.baseY;
+    }
   });
 
   if (scannerAnim > 0 && scannerGroup) {
@@ -1571,8 +1581,7 @@ function animateThree() {
     const f = flying3D[i]; f.t += 0.065; if (f.t < 0) continue;
     const p = Math.min(1, f.t);
     f.mesh.position.lerpVectors(f.start, f.end, p);
-    f.mesh.position.y += Math.sin(p * Math.PI) * f.arc;
-    f.mesh.rotation.y += 0.2;
+    f.mesh.position.y += Math.sin(p * Math.PI) * f.arc; f.mesh.rotation.y += 0.2;
     if (p >= 1) { f.mesh.position.copy(f.end); if (!f.keepAfter) scene.remove(f.mesh); flying3D.splice(i, 1); }
   }
   for (let i = particles3D.length - 1; i >= 0; i--) {
@@ -1614,10 +1623,10 @@ function animateFlyingMoney(val, fromEl, toEl) {
   setTimeout(() => fly.remove(), 350);
 }
 
-function getItemPool() {
-  const list = [...ITEMS_BASE];
-  if (state.owned.includes('ice')) list.push({ type: 'ice', icon: '🍦', name: '소프트콘', color: 0xfef08a });
-  return list;
+function getSellablePool() {
+  const ids = [...SELLABLE_IDS_BASE];
+  if (state.owned.includes('ice')) ids.push('worldcon');
+  return ids.map(id => PRODUCT_CATALOG[id]);
 }
 function getRankName() {
   const n = state.totalServed;
@@ -1644,7 +1653,7 @@ function renderStoreUpgrades() {
 }
 
 function generateCustomer() {
-  const pool = getItemPool(), avatar = pick(CUSTOMERS_3D), greeting = pick(GREETINGS);
+  const pool = getSellablePool(), avatar = pick(CUSTOMERS_3D), greeting = pick(GREETINGS);
   if (level === 1) {
     const item = pick(pool), paid = Math.random() < 0.35 ? 500 : 1000;
     const price = paid === 500 ? randInt(3, 8) * 50 : randInt(4, 18) * 50;
@@ -1662,7 +1671,7 @@ function generateCustomer() {
       return { avatar, greeting, items: [{ ...item, price, qty: 1 }], total: price, paid, change: paid - price, hintText: `0이 있는 받아내림! 앞자리에서 10을 빌려오세요!` };
     } else {
       const it1 = pick(pool); let it2 = pick(pool);
-      while (it2.name === it1.name) it2 = pick(pool);
+      while (it2.id === it1.id) it2 = pick(pool);
       const p1 = randInt(14, 48) * 10, p2 = randInt(12, 38) * 10, total = p1 + p2;
       return { avatar, greeting, items: [{ ...it1, price: p1, qty: 1 }, { ...it2, price: p2, qty: 1 }], total, paid: 1000, change: 1000 - total, hintText: `합계 ${total}원! 1000 - ${total}을 세로셈으로 빼 보세요!` };
     }
@@ -1683,7 +1692,7 @@ function loadNextCustomer(playDoorSfx = true) {
   if (combo >= 2) { cb.textContent = `🔥 ${combo}연속!`; cb.classList.add('show'); } else cb.classList.remove('show');
 
   document.getElementById('speech').textContent = curQ.greeting;
-  document.getElementById('stepBanner').textContent = '1단계: 3D 물건을 눌러 바코드를 찍으세요!';
+  document.getElementById('stepBanner').textContent = '1단계: 3D 상품을 눌러 바코드를 찍으세요!';
   document.getElementById('hudPaid').classList.remove('show');
   document.getElementById('toast').className = 'toast';
   document.getElementById('hintDrawer').className = 'hint-drawer';
@@ -1701,8 +1710,10 @@ function renderScanHud() {
   bar.innerHTML = curQ.items.map((it, i) => {
     const cnt = scannedCounts[i], done = cnt >= it.qty;
     const tag = done ? '완료 ✓' : (it.qty > 1 ? `찍기 ${cnt}/${it.qty}` : '바코드 찍기!');
+    const thumb = getProductThumb(it.id);
     return `<button class="scan-pill ${done ? 'done' : ''}" onclick="scanItem(${i})">
-      <span>${it.icon} ${it.name}${it.qty > 1 ? '×' + it.qty : ''}</span>
+      <img class="thumb" src="${thumb}" alt="">
+      <span>${it.name}${it.qty > 1 ? '×' + it.qty : ''}</span>
       <span style="color:#0284c7">${fmt(it.price)}</span>
       <span class="bcode"></span>
       <span class="tag">${tag}</span>
@@ -1815,7 +1826,7 @@ function toggleHint() {
   if (!drawerOpen) {
     hd.innerHTML = readyToOpenDrawer
       ? '<strong>💡 아래 초록색 [돈통 열기!]를 눌러 금전함을 먼저 열어주세요!</strong>'
-      : '<strong>💡 먼저 카운터 위 3D 물건 바코드를 찍어주세요!</strong>';
+      : '<strong>💡 먼저 카운터 위 3D 상품 바코드를 찍어주세요!</strong>';
     hd.classList.add('show'); return;
   }
   const p1 = String(curQ.paid).padStart(4, ' ').replace(/ /g, '&nbsp;');
@@ -1831,13 +1842,8 @@ function giveChange() {
   const toast = document.getElementById('toast');
 
   if (sum === curQ.change) {
-    locked = true;
-    sfxDrawerClose();
-    setTimeout(sfxSuccess, 120);
-    setDrawerState('locked');
-
-    launch3DMoneyToCustomer();
-    customerAnim = { state: 'happy', t: 0, targetZ: -0.92 };
+    locked = true; sfxDrawerClose(); setTimeout(sfxSuccess, 120); setDrawerState('locked');
+    launch3DMoneyToCustomer(); customerAnim = { state: 'happy', t: 0, targetZ: -0.92 };
 
     if (!hadWrong) { dayFirstTry++; combo++; } else { combo = 0; }
     const baseReward = level === 1 ? 200 : level === 2 ? 300 : 400;
